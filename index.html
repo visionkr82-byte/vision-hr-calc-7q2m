@@ -557,6 +557,19 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
   var payType = 'base';
   var incentiveManual = false;
   var refundPct = 100; /* null이면 환불금액 직접 입력 */
+  var activeTab = 'salary';
+
+  function setTab(tab, scroll){
+    activeTab = tab;
+    document.querySelectorAll('.tab').forEach(function(b){
+      var on = b.dataset.tab === tab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('panel-salary').hidden = tab !== 'salary';
+    $('panel-penalty').hidden = tab !== 'penalty';
+    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   /* ---------- 급여 계산 ---------- */
   function calcSalary(){
@@ -910,7 +923,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       sPer: $('sPer').value, rule: salaryRule,
       pName: $('pName').value, payType: payType, pProduct: $('pProduct').value,
       pIncentive: $('pIncentive').value, pRefund: $('pRefund').value, incentiveManual: incentiveManual,
-      refundPct: refundPct
+      refundPct: refundPct, tab: activeTab
     })); } catch(e){}
   }
 
@@ -943,6 +956,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     if (s.pRefund) $('pRefund').value = s.pRefund;
     incentiveManual = !!s.incentiveManual;
     if (s.refundPct !== undefined) refundPct = s.refundPct;
+    if (s.tab) setTab(s.tab, false);
   }
 
   function markSeg(kind, value){
@@ -965,15 +979,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     /* 탭 */
     document.querySelectorAll('.tab').forEach(function(btn){
       btn.addEventListener('click', function(){
-        var tab = btn.dataset.tab;
-        document.querySelectorAll('.tab').forEach(function(b){
-          var on = b.dataset.tab === tab;
-          b.classList.toggle('on', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        $('panel-salary').hidden = tab !== 'salary';
-        $('panel-penalty').hidden = tab !== 'penalty';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTab(btn.dataset.tab, true);
         refresh();
       });
     });
