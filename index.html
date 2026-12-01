@@ -511,7 +511,9 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     if (!s) return null;
     var p = s.split('-');
     if (p.length !== 3) return null;
-    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    var y = +p[0];
+    if (!(y >= 1990 && y <= 2100)) return null;  /* 비정상 연도 방지 */
+    var d = new Date(y, +p[1]-1, +p[2]);
     return isNaN(d.getTime()) ? null : d;
   }
   function dayOnly(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -629,8 +631,12 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
 
     var weekdays = [];
     var invalid = false;
+    var rangeMsg = '';
     if (start && end){
-      if (end < start){ invalid = true; }
+      if (end < start){ invalid = true; rangeMsg = '퇴사일이 입사일보다 빠릅니다. 날짜를 다시 확인해 주세요.'; }
+      else if ((dayOnly(end) - dayOnly(start)) / 86400000 > 366){
+        invalid = true; rangeMsg = '계산 기간이 1년을 넘습니다. 날짜를 다시 확인해 주세요.';
+      }
       else { weekdays = weekdaysInRange(start, end); }
     } else {
       invalid = true;
@@ -702,7 +708,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       $('periodHint').textContent = '입사일과 퇴사일을 지정하면 평일 수가 자동 계산됩니다.';
       $('periodHint').classList.remove('warn');
     } else if (invalid){
-      $('periodHint').textContent = '퇴사일이 근무 시작일보다 빠릅니다. 날짜를 다시 확인해 주세요.';
+      $('periodHint').textContent = rangeMsg || '입사일과 퇴사일을 확인해 주세요.';
       $('periodHint').classList.add('warn');
     } else {
       var msg = koreanDate(start) + ' ~ ' + koreanDate(end) + ' · 평일 ' + weekdays.length + '일';
