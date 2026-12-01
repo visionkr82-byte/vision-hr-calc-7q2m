@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>비전 인사 계산기 · 급여 일할계산 / 해지산정</title>
+<title>비전 인사 계산기 · 퇴사자 급여 계산 (기본급) / 해지산정</title>
 <meta name="theme-color" content="#0f3d31">
-<meta name="description" content="주식회사비전 사내 내부용 급여 일할계산 및 해지산정금액 계산기">
+<meta name="description" content="주식회사비전 사내 내부용 퇴사자 급여 계산(기본급) 및 해지산정금액 계산기">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d31'/%3E%3Ctext x='32' y='43' font-size='30' font-family='sans-serif' font-weight='700' fill='%23f2b705' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -55,7 +55,8 @@ body{
 }
 .tab{
   appearance:none;border:0;background:transparent;color:#4a5b54;
-  font:inherit;font-weight:700;font-size:15px;padding:11px 6px;border-radius:11px;cursor:pointer;
+  font:inherit;font-weight:700;font-size:13.5px;line-height:1.3;letter-spacing:-.2px;
+  padding:10px 4px;border-radius:11px;cursor:pointer;word-break:keep-all;
   transition:background .18s ease,color .18s ease,box-shadow .18s ease;
 }
 .tab.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.10)}
@@ -211,12 +212,12 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     <div class="mark">비전</div>
     <div class="brand-txt">
       <strong>인사 계산기</strong>
-      <span>급여 일할계산 · 해지산정금액</span>
+      <span>퇴사자 급여 계산 (기본급) · 해지산정금액</span>
     </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="계산 종류">
-    <button class="tab on" id="tabbtn-salary" role="tab" aria-selected="true" aria-controls="panel-salary" data-tab="salary">사원 급여계산</button>
+    <button class="tab on" id="tabbtn-salary" role="tab" aria-selected="true" aria-controls="panel-salary" data-tab="salary">퇴사자 급여 계산 (기본급)</button>
     <button class="tab" id="tabbtn-penalty" role="tab" aria-selected="false" aria-controls="panel-penalty" data-tab="penalty">해지산정금액</button>
   </nav>
 
@@ -224,7 +225,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     <!-- ============ 급여계산 ============ -->
     <section id="panel-salary" role="tabpanel" aria-labelledby="tabbtn-salary">
       <div class="card">
-        <h2 class="card-h">사원 정보</h2>
+        <h2 class="card-h">퇴사자 정보</h2>
         <div class="field">
           <label for="sName">사원 이름</label>
           <input id="sName" type="text" value="김민수" placeholder="예: 김민수" autocomplete="off">
@@ -235,7 +236,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
         </div>
         <div class="grid2">
           <div class="field">
-            <label for="sStart">근무 시작일</label>
+            <label for="sStart">입사일 (근무 시작일)</label>
             <input id="sStart" type="date">
           </div>
           <div class="field">
@@ -248,20 +249,21 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
 
       <div class="card">
         <h2 class="card-h">근태 기록</h2>
+        <p class="hint small">지각·조퇴는 <b>1시간당 5,405원</b>, 결근은 <b>1일당 35,127원</b> 차감됩니다. 지각·조퇴는 0.5시간 단위로 입력합니다.</p>
         <div class="stepper-row">
-          <div class="stepper-label">지각 <span class="unit">회</span></div>
+          <div class="stepper-label">지각 <span class="unit">시간</span></div>
           <div class="stepper">
-            <button type="button" data-step="sLate:-1" aria-label="지각 횟수 줄이기">−</button>
-            <input id="sLate" type="number" min="0" max="31" step="1" value="2" inputmode="numeric">
-            <button type="button" data-step="sLate:1" aria-label="지각 횟수 늘리기">+</button>
+            <button type="button" data-step="sLate:-0.5" aria-label="지각 시간 줄이기">−</button>
+            <input id="sLate" type="number" min="0" max="100" step="0.5" value="2" inputmode="decimal">
+            <button type="button" data-step="sLate:0.5" aria-label="지각 시간 늘리기">+</button>
           </div>
         </div>
         <div class="stepper-row">
-          <div class="stepper-label">조퇴 <span class="unit">회</span></div>
+          <div class="stepper-label">조퇴 <span class="unit">시간</span></div>
           <div class="stepper">
-            <button type="button" data-step="sEarly:-1" aria-label="조퇴 횟수 줄이기">−</button>
-            <input id="sEarly" type="number" min="0" max="31" step="1" value="1" inputmode="numeric">
-            <button type="button" data-step="sEarly:1" aria-label="조퇴 횟수 늘리기">+</button>
+            <button type="button" data-step="sEarly:-0.5" aria-label="조퇴 시간 줄이기">−</button>
+            <input id="sEarly" type="number" min="0" max="100" step="0.5" value="1" inputmode="decimal">
+            <button type="button" data-step="sEarly:0.5" aria-label="조퇴 시간 늘리기">+</button>
           </div>
         </div>
         <div class="stepper-row">
@@ -285,6 +287,14 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
         </div>
         <div class="switchRow">
           <label class="switch">
+            <input type="checkbox" id="sMonday" checked>
+            <span class="track"></span>
+            <span>입사일이 월요일이면 그 월요일 제외</span>
+          </label>
+        </div>
+        <p class="hint small" id="mondayHint">입사일 월요일 제외 → 화요일부터 산정</p>
+        <div class="switchRow">
+          <label class="switch">
             <input type="checkbox" id="sManualOn">
             <span class="track"></span>
             <span>일수 직접 입력</span>
@@ -297,20 +307,6 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
         <p class="hint small" id="holidayHint">월~금 평일 중 법정공휴일·대체공휴일(2025~2027년)은 자동으로 빼고 셉니다. 회사 사정상 휴일이 다르면 일수 직접 입력을 쓰세요.</p>
       </div>
 
-      <div class="card">
-        <h2 class="card-h">지각·조퇴 차감 기준 <span class="tag">1클릭 변경</span></h2>
-        <div class="seg" role="radiogroup" aria-label="지각·조퇴 차감 기준">
-          <button type="button" class="seg-btn on" data-rule="third" role="radio" aria-checked="true">3회 = 1일 차감</button>
-          <button type="button" class="seg-btn" data-rule="none" role="radio" aria-checked="false">차감 없음</button>
-          <button type="button" class="seg-btn" data-rule="per" role="radio" aria-checked="false">회당 차감</button>
-        </div>
-        <div class="field" id="perWrap" hidden>
-          <label for="sPer">지각·조퇴 1회당 차감액 (원)</label>
-          <input id="sPer" type="text" inputmode="numeric" value="10,000">
-        </div>
-        <p class="hint small">결근 1일은 1일치(35,127원) 차감이 항상 적용됩니다.</p>
-      </div>
-
       <div class="result" aria-live="polite">
         <div class="result-label">3.3% 제외 실지급액</div>
         <div class="result-amount" id="sNet">0<span>원</span></div>
@@ -318,9 +314,9 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
         <dl class="rows">
           <div><dt>기간 내 평일</dt><dd id="rWeekdays">-</dd></div>
           <div><dt>결근 차감</dt><dd id="rAbsent">-</dd></div>
+          <div><dt>인정 근무일수</dt><dd id="rDays">-</dd></div>
+          <div><dt>기본활동비 일할</dt><dd id="rBase">-</dd></div>
           <div><dt>지각·조퇴 차감</dt><dd id="rLate">-</dd></div>
-          <div><dt>실 인정 근무일수</dt><dd id="rDays">-</dd></div>
-          <div><dt>일할 단가</dt><dd id="rRate">-</dd></div>
           <div><dt>세전 지급액</dt><dd id="rGross">-</dd></div>
           <div><dt>3.3% 공제액</dt><dd id="rTax">-</dd></div>
         </dl>
@@ -355,26 +351,36 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
           <div class="quick" id="productQuick">
             <button type="button" class="chip on" data-product="2640000">264만원</button>
             <button type="button" class="chip" data-product="1980000">198만원</button>
+            <button type="button" class="chip" data-product="990000">99만원</button>
+            <button type="button" class="chip" data-product="660000">66만원</button>
+            <button type="button" class="chip" data-product="450000">45만원</button>
+            <button type="button" class="chip" data-product="manual">직접입력</button>
           </div>
           <input id="pProduct" type="text" inputmode="numeric" value="2,640,000">
         </div>
         <div class="field">
           <label for="pIncentive">받아간 인센티브 <span class="badge" id="incBadge">자동</span></label>
-          <input id="pIncentive" type="text" inputmode="numeric" value="150,000">
+          <input id="pIncentive" type="text" inputmode="numeric" value="150,000" placeholder="직접 입력">
           <p class="hint small" id="incHint"></p>
         </div>
       </div>
 
       <div class="card">
-        <h2 class="card-h">사업주 환불</h2>
+        <h2 class="card-h">해지 정산</h2>
+        <p class="hint small">판매 금액 = <b>회사에 남는 금액</b> + <b>사업주가 다시 받아간 금액</b>. 한쪽을 입력하면 나머지가 자동으로 채워집니다.</p>
         <div class="field">
-          <label for="pRefund">사업주가 환불한 금액</label>
+          <label for="pKeep">위약금·공제 후 회사에 남는 금액</label>
+          <input id="pKeep" type="text" inputmode="numeric" value="0">
+        </div>
+        <div class="field">
+          <label for="pBack">사업주가 다시 받아간 금액</label>
           <div class="quick" id="refundQuick">
             <button type="button" class="chip on" data-rate="100">100%</button>
             <button type="button" class="chip" data-rate="50">50%</button>
             <button type="button" class="chip" data-rate="30">30%</button>
           </div>
-          <input id="pRefund" type="text" inputmode="numeric" value="2,640,000">
+          <input id="pBack" type="text" inputmode="numeric" value="2,640,000">
+          <p class="hint small" id="pairHint">판매 금액에서 자동으로 계산됩니다.</p>
         </div>
       </div>
 
@@ -383,7 +389,9 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
         <div class="result-amount" id="pFinal">0<span>원</span></div>
         <div class="result-sub" id="pFormula"></div>
         <dl class="rows">
-          <div><dt>환불 비율</dt><dd id="pRatio">-</dd></div>
+          <div><dt>판매 금액</dt><dd id="pProductOut">-</dd></div>
+          <div><dt>사업주가 다시 받아간 금액</dt><dd id="pBackOut">-</dd></div>
+          <div><dt>회사에 남는 금액</dt><dd id="pKeepOut">-</dd></div>
           <div><dt>사원 실수령 인센티브 (3.3% 제외)</dt><dd id="pRealInc">-</dd></div>
           <div><dt>세전 환수 기준액</dt><dd id="pBefore">-</dd></div>
         </dl>
@@ -397,13 +405,15 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     <details class="note">
       <summary>계산 기준 보기</summary>
       <div class="body">
-        <p style="margin:0 0 8px"><b>급여 일할계산</b></p>
+        <p style="margin:0 0 8px"><b>퇴사자 급여 계산 (기본급)</b></p>
         <ul>
           <li>기본급 = 기본활동비 1,053,800원 + 만근수당 1,046,200원 (합계 2,100,000원)</li>
           <li>중도 퇴사 시 만근수당은 지급하지 않고, <b>기본활동비만 일할계산</b>합니다.</li>
           <li>일할 단가 = <b>35,127원</b> (기본활동비 ÷ 30일, 원 단위 반올림)</li>
-          <li>근무일수는 기산일~퇴사일 사이 <b>평일(월~금)</b>로 계산하며, 월마다 일수가 달라집니다.</li>
-          <li>결근 1일 = 1일치 차감 / 지각·조퇴는 기본 '3회 = 결근 1일' 차감, 기준 변경 가능</li>
+          <li>근무일수 = 입사일~퇴사일 사이 <b>평일(월~금)</b> − 법정공휴일. 입사일이 월요일이면 그 월요일은 빼고 <b>화요일부터</b> 셉니다.</li>
+          <li><b>결근</b>은 일수 단위: 입력한 결근 일수 그대로 차감 (1일 = 35,127원). 지각·조퇴로 결근일이 늘어나지 않습니다.</li>
+          <li><b>지각·조퇴</b>는 시간 단위: (지각 시간 + 조퇴 시간) × <b>5,405원</b> (0.5시간 단위 입력)</li>
+          <li>세전 지급액 = 인정 근무일수 × 35,127원 − 지각·조퇴 차감액 (0원 미만은 0원)</li>
           <li>3.3% 공제 후 금액이 실지급액입니다. (세전 × 0.033 반올림)</li>
         </ul>
         <p style="margin:12px 0 8px"><b>해지산정금액</b></p>
@@ -411,7 +421,8 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
           <li>환불 비율 = 사업주 환불액 ÷ 판매 상품금액</li>
           <li>세전 환수 기준액 = 받아간 인센티브 × 환불 비율</li>
           <li>해지산정금액 = 세전 환수 기준액 × 0.967 (3.3% 제외, 원 단위 반올림)</li>
-          <li>인센티브: 기본급 264만원 → 150,000원 / 198만원 → 100,000원 · 올인센 264만원 → 600,000원 / 198만원 → 450,000원</li>
+          <li>인센티브 자동 기준: 기본급 264만원 → 150,000원 / 198만원 → 100,000원 · 올인센 264만원 → 600,000원 / 198만원 → 450,000원</li>
+          <li>99만·66만·45만원 등 그 밖의 금액은 인센티브를 직접 입력합니다.</li>
         </ul>
       </div>
     </details>
@@ -436,10 +447,17 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
 (function(){
   'use strict';
 
-  var DAILY_RATE = 35127;
+  var DAILY_RATE  = 35127;   /* 기본활동비 일할 단가 (기본활동비 ÷ 30일) */
+  var HOUR_RATE   = 5405;    /* 지각·조퇴 1시간당 차감액 */
   var BASEPAY_ACTIVITY = 1053800;
   var FULL_ATTEND = 1046200;
   var TAX = 0.033;
+  var MAX_HOURS = 100;
+
+  /* 입사일 월요일 처리 방식
+     'entry'  : 입사일이 월요일이면 그 첫 월요일만 제외하고 화요일부터 산정 (현재 확정 규칙)
+     'weekly' : 매주 월요일을 모두 제외 (이 값만 바꾸면 됨) */
+  var MONDAY_MODE = 'entry';
 
   /* ---------- 법정공휴일 (2025~2027, 대체공휴일·임시공휴일 포함) ---------- */
   var HOLIDAYS = {
@@ -505,6 +523,19 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     if (v > max) v = max;
     return v;
   }
+  /* 시간: 0.5시간 단위로 맞춘다 */
+  function clampHours(v, max){
+    v = parseFloat(v);
+    if (isNaN(v) || v < 0) v = 0;
+    v = Math.round(v * 2) / 2;
+    if (max === undefined) max = MAX_HOURS;
+    if (v > max) v = max;
+    return v;
+  }
+  function hStr(v){
+    v = Math.round((parseFloat(v) || 0) * 2) / 2;
+    return (v % 1 === 0) ? String(v) : v.toFixed(1);
+  }
   function formatMoneyInput(el){
     var d = digits(el.value);
     el.value = d ? Number(d).toLocaleString('ko-KR') : '';
@@ -552,11 +583,27 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     return list;
   }
 
+  /* 입사일 기준으로 제외할 월요일 목록 (입사일 자체가 월요일인지로 판단) */
+  function excludedMondays(weekdays, start){
+    var out = [];
+    if (!weekdays.length) return out;
+    if (MONDAY_MODE === 'weekly'){
+      return weekdays.filter(function(d){ return d.getDay() === 1; });
+    }
+    /* entry: 입사일이 월요일이면 그 입사일 한 번만 제외 → 화요일부터 산정 */
+    if (start && start.getDay() === 1){
+      var key = iso(start);
+      weekdays.forEach(function(d){ if (iso(d) === key) out.push(d); });
+    }
+    return out;
+  }
+
   /* ---------- state ---------- */
-  var salaryRule = 'third';
   var payType = 'base';
-  var incentiveManual = false;
-  var refundPct = 100; /* null이면 환불금액 직접 입력 */
+  /* 인센티브 상태: auto(급여구조·상품금액 기준 자동) / manual(직접 입력) / empty(비움) */
+  var incentiveState = 'auto';
+  var ratioSel = 100;      /* 100/50/30 빠른 비율 (null이면 직접 입력한 값 그대로) */
+  var lastEdited = 'back'; /* 판매금액이 바뀔 때 기준이 되는 칸: 'back' | 'keep' */
   var activeTab = 'salary';
 
   function setTab(tab, scroll){
@@ -571,7 +618,9 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ---------- 급여 계산 ---------- */
+  /* ---------- 퇴사자 급여 계산 (기본급) ---------- */
+  /* 인정 근무일수 = 기간 내 평일(공휴일 제외) − 결근 일수
+     지각·조퇴는 일수에 영향을 주지 않고 (지각+조퇴 시간) × 5,405원만 차감 */
   function calcSalary(){
     var start = parseISO($('sStart').value);
     var end = parseISO($('sEnd').value);
@@ -587,38 +636,34 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       invalid = true;
     }
 
+    var mondayOn = $('sMonday').checked;
     var holidaysHit = [];
-    var autoDays = weekdays.length;
+    var mondayHit = [];
+    var offKey = {};
     if (excludeHoliday){
       weekdays.forEach(function(d){
         var key = iso(d);
-        if (HOLIDAYS[key]) holidaysHit.push({date: key, name: HOLIDAYS[key]});
+        if (HOLIDAYS[key]){ holidaysHit.push({date: key, name: HOLIDAYS[key]}); offKey[key] = 1; }
       });
-      autoDays = weekdays.length - holidaysHit.length;
     }
+    if (mondayOn){
+      excludedMondays(weekdays, start).forEach(function(d){
+        var key = iso(d);
+        if (!offKey[key]){ mondayHit.push(key); offKey[key] = 1; }
+      });
+    }
+    var autoDays = weekdays.filter(function(d){ return !offKey[iso(d)]; }).length;
 
     var baseDays = manualOn ? clampInt($('sManual').value, 0, 31) : autoDays;
     var absent = clampInt($('sAbsent').value, 0, 31);
-    var late = clampInt($('sLate').value, 0, 31);
-    var early = clampInt($('sEarly').value, 0, 31);
-    var latesTotal = late + early;
+    var lateH = clampHours($('sLate').value);
+    var earlyH = clampHours($('sEarly').value);
+    var totalHours = Math.round((lateH + earlyH) * 2) / 2;
 
-    var lateDeductDays = 0;
-    var lateMoney = 0;
-    var lateText = '0일';
-
-    if (salaryRule === 'third'){
-      lateDeductDays = Math.floor(latesTotal / 3);
-      lateText = lateDeductDays + '일' + (latesTotal % 3 ? ' (나머지 ' + (latesTotal % 3) + '회 미반영)' : '');
-    } else if (salaryRule === 'per'){
-      lateMoney = latesTotal * toNum($('sPer').value);
-      lateText = won(lateMoney);
-    } else {
-      lateText = '0일 (기록만)';
-    }
-
-    var recognized = Math.max(0, baseDays - absent - lateDeductDays);
-    var gross = Math.max(0, recognized * DAILY_RATE - lateMoney);
+    var recognized = Math.max(0, baseDays - absent);
+    var basePay = recognized * DAILY_RATE;
+    var lateDeduct = Math.round((lateH + earlyH) * HOUR_RATE);
+    var gross = Math.max(0, basePay - lateDeduct);
     var taxAmount = Math.round(gross * TAX);
     var net = gross - taxAmount;
 
@@ -626,30 +671,35 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     $('sNet').innerHTML = fmt(net) + '<span>원</span>';
 
     var formulaParts = [];
-    formulaParts.push('평일 ' + baseDays + '일');
-    if (absent) formulaParts.push('결근 ' + absent + '일 차감');
-    if (lateDeductDays) formulaParts.push('지각·조퇴 ' + lateDeductDays + '일 차감');
-    if (lateMoney) formulaParts.push('지각·조퇴 ' + won(lateMoney) + ' 차감');
+    formulaParts.push('평일 ' + (manualOn ? baseDays : weekdays.length) + '일');
+    if (!manualOn && excludeHoliday && holidaysHit.length) formulaParts.push('공휴일 ' + holidaysHit.length + '일 제외');
+    if (!manualOn && mondayHit.length) formulaParts.push('입사일 월요일 제외');
+    if (absent) formulaParts.push('결근 ' + absent + '일');
+    if (lateDeduct){
+      var attParts = [];
+      if (lateH) attParts.push('지각 ' + hStr(lateH) + '시간');
+      if (earlyH) attParts.push('조퇴 ' + hStr(earlyH) + '시간');
+      formulaParts.push(attParts.join(' · '));
+    }
     $('sFormula').textContent = invalid
       ? '근무 시작일과 퇴사일을 확인해 주세요.'
-      : formulaParts.join(' · ') + ' → ' + recognized + '일 × ' + won(DAILY_RATE);
+      : formulaParts.join(' · ') + ' → ' + recognized + '일 × ' + won(DAILY_RATE) + (lateDeduct ? ' − ' + won(lateDeduct) : '');
 
+    var weekNote = [];
+    if (excludeHoliday && holidaysHit.length) weekNote.push('공휴일 ' + holidaysHit.length + '일');
+    if (mondayOn && mondayHit.length) weekNote.push('월요일 ' + mondayHit.length + '일');
     $('rWeekdays').textContent = baseDays + '일' +
-      (manualOn ? ' (직접 입력)' : ((excludeHoliday && holidaysHit.length) ? ' (공휴일 ' + holidaysHit.length + '일 제외)' : ''));
+      (manualOn ? ' (직접 입력)' : (weekNote.length ? ' (' + weekNote.join(' · ') + ' 제외)' : ''));
     $('rAbsent').textContent = absent ? (absent + '일 · −' + won(absent * DAILY_RATE)) : '없음';
-    if (salaryRule === 'per'){
-      $('rLate').textContent = lateMoney ? (latesTotal + '회 · −' + won(lateMoney)) : '없음';
-    } else {
-      $('rLate').textContent = lateDeductDays ? (lateDeductDays + '일 · −' + won(lateDeductDays * DAILY_RATE)) : '없음';
-    }
     $('rDays').textContent = recognized + '일';
-    $('rRate').textContent = won(DAILY_RATE);
+    $('rBase').textContent = won(basePay);
+    $('rLate').textContent = lateDeduct ? (hStr(totalHours) + '시간 · −' + won(lateDeduct)) : '없음';
     $('rGross').textContent = won(gross);
     $('rTax').textContent = taxAmount ? ('−' + won(taxAmount)) : '0원';
 
     /* 기간 힌트 */
     if (!start || !end){
-      $('periodHint').textContent = '근무 시작일과 퇴사일을 지정하면 평일 수가 자동 계산됩니다.';
+      $('periodHint').textContent = '입사일과 퇴사일을 지정하면 평일 수가 자동 계산됩니다.';
       $('periodHint').classList.remove('warn');
     } else if (invalid){
       $('periodHint').textContent = '퇴사일이 근무 시작일보다 빠릅니다. 날짜를 다시 확인해 주세요.';
@@ -661,8 +711,21 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
           var p = h.date.split('-'); return (+p[1]) + '/' + (+p[2]) + ' ' + h.name;
         }).join(', ');
       }
+      if (mondayHit.length){
+        msg += ' · 입사일 월요일(' + (+mondayHit[0].split('-')[1]) + '/' + (+mondayHit[0].split('-')[2]) + ') 제외 → 화요일부터';
+      }
       $('periodHint').textContent = msg;
       $('periodHint').classList.remove('warn');
+    }
+
+    /* 월요일 제외 안내 */
+    var mHint = $('mondayHint');
+    var mondayLabel = mondayHit.length ? ((+mondayHit[0].split('-')[1]) + '/' + (+mondayHit[0].split('-')[2])) : '';
+    if (mHint){
+      if (!mondayOn){ mHint.textContent = '입사일이 월요일이어도 그날을 포함해 계산합니다.'; }
+      else if (manualOn){ mHint.textContent = '일수 직접 입력 중에는 월요일 제외가 자동 적용되지 않습니다.'; }
+      else if (mondayHit.length){ mHint.textContent = '입사일 월요일(' + mondayLabel + ') 제외 → 화요일부터 산정했습니다.'; }
+      else { mHint.textContent = '입사일 월요일 제외 → 화요일부터 산정'; }
     }
 
     return {
@@ -670,9 +733,10 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       name: ($('sName').value || '').trim() || '(이름 없음)',
       start: start ? iso(start) : '',
       end: end ? iso(end) : '',
-      baseDays: baseDays, absent: absent, latesTotal: latesTotal,
-      lateDeductDays: lateDeductDays, lateMoney: lateMoney, lateText: lateText,
-      recognized: recognized, gross: gross, taxAmount: taxAmount, net: net,
+      baseDays: baseDays, absent: absent, mondayHit: mondayHit,
+      lateH: lateH, earlyH: earlyH, totalHours: totalHours,
+      recognized: recognized, basePay: basePay, lateDeduct: lateDeduct,
+      gross: gross, taxAmount: taxAmount, net: net,
       excludeHoliday: excludeHoliday, manualOn: manualOn,
       holidaysHit: holidaysHit
     };
@@ -680,17 +744,13 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
 
   function salarySummary(r){
     var lines = [];
-    lines.push('[비전 급여 일할계산]');
+    lines.push('[비전 퇴사자 급여 계산 (기본급)]');
     lines.push('사원: ' + r.name);
     var period = r.start && r.end ? (r.start + ' ~ ' + r.end) : '(기간 미지정)';
-    lines.push('기간: ' + period + ' / 평일 ' + r.baseDays + '일' + (r.manualOn ? ' (직접 입력)' : ''));
-    var deducts = [];
-    if (r.absent) deducts.push('결근 ' + r.absent + '일');
-    if (r.lateDeductDays) deducts.push('지각·조퇴 ' + r.latesTotal + '회 → ' + r.lateDeductDays + '일');
-    else if (r.lateMoney) deducts.push('지각·조퇴 ' + r.latesTotal + '회 ' + won(r.lateMoney));
-    lines.push('차감: ' + (deducts.length ? deducts.join(', ') : '없음'));
-    lines.push('인정 근무일수: ' + r.recognized + '일 × ' + won(DAILY_RATE) + ' = ' + won(r.recognized * DAILY_RATE));
-    if (r.lateMoney) lines.push('지각·조퇴 차감: −' + won(r.lateMoney));
+    lines.push('기간: ' + period + ' / 평일 ' + r.baseDays + '일' + (r.manualOn ? ' (직접 입력)' : '') + (r.mondayHit && r.mondayHit.length ? ' (입사일 월요일 제외)' : ''));
+    lines.push('근태: 지각 ' + hStr(r.lateH) + '시간 / 조퇴 ' + hStr(r.earlyH) + '시간 / 결근 ' + r.absent + '일');
+    lines.push('인정 근무일수: ' + r.recognized + '일 × ' + won(DAILY_RATE) + ' = ' + won(r.basePay));
+    if (r.lateDeduct) lines.push('지각·조퇴 차감: ' + hStr(r.totalHours) + '시간 × ' + won(HOUR_RATE) + ' = −' + won(r.lateDeduct));
     lines.push('세전 지급액: ' + won(r.gross));
     lines.push('3.3% 공제: ' + won(r.taxAmount));
     lines.push('실지급액: ' + won(r.net));
@@ -698,69 +758,132 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
   }
 
   /* ---------- 해지산정 계산 ---------- */
-  /* 환불 비율이 선택되어 있으면 상품금액 변경에 맞춰 환불금액을 다시 계산 */
-  function applyRefundPct(){
-    if (refundPct === null) return;
-    var product = toNum($('pProduct').value);
-    $('pRefund').value = Math.round(product * refundPct / 100).toLocaleString('ko-KR');
+  /* 판매 금액 = 회사에 남는 금액 + 사업주가 다시 받아간 금액
+     한쪽을 입력하면 나머지를 판매 금액에서 빼서 자동으로 채운다. */
+  function setMoneyPair(){
+    var p = toNum($('pProduct').value);
+    if (!(p > 0)){
+      $('pKeep').value = '';
+      $('pBack').value = '';
+      return;
+    }
+    if (lastEdited === 'keep'){
+      var keep = Math.min(toNum($('pKeep').value), p);
+      if (toNum($('pKeep').value) > p) $('pKeep').value = keep.toLocaleString('ko-KR');
+      $('pBack').value = (p - keep).toLocaleString('ko-KR');
+    } else {
+      var back0 = Math.min(toNum($('pBack').value), p);
+      if (toNum($('pBack').value) > p) $('pBack').value = back0.toLocaleString('ko-KR');
+      $('pKeep').value = (p - back0).toLocaleString('ko-KR');
+    }
   }
-  /* 환불금액을 직접 고친 경우 비율 선택 해제, 딱 떨어지는 비율이면 그 칩 유지 */
-  function syncRefundPct(){
-    var product = toNum($('pProduct').value);
-    var refund = toNum($('pRefund').value);
-    var found = null;
-    [100, 50, 30].forEach(function(rate){
-      if (product > 0 && Math.round(product * rate / 100) === refund) found = rate;
-    });
-    refundPct = found;
+  /* 100% / 50% / 30% 빠른 비율: 사업주가 다시 받아간 금액 기준 */
+  function applyRatio(){
+    var p = toNum($('pProduct').value);
+    if (!(p > 0)){ $('pKeep').value = ''; $('pBack').value = ''; return; }
+    var back = Math.round(p * ratioSel / 100);
+    $('pBack').value = back.toLocaleString('ko-KR');
+    $('pKeep').value = (p - back).toLocaleString('ko-KR');
+    lastEdited = 'back';
+  }
+  /* 상품금액이 바뀌면: 비율 선택 중이면 비율대로, 아니면 마지막에 고친 칸을 기준으로 */
+  function syncPairOnProductChange(){
+    if (ratioSel !== null) applyRatio();
+    else setMoneyPair();
   }
 
   function autoIncentive(type, product){
     var t = INCENTIVE_TABLE[type];
-    return t && t[String(product)] !== undefined ? t[String(product)] : null;
+    var key = String(product);
+    return t && t[key] !== undefined ? t[key] : null;
+  }
+
+  /* 상품금액·급여구조가 바뀌면 인센티브를 규칙대로 맞춘다.
+     - 자동 기준이 있는 금액(264만·198만): 자동 입력
+     - 기준이 없는 금액(99만·66만·45만·직접 입력): 자동으로 채운 값이면 비워서 직접 입력을 유도,
+       사용자가 직접 넣은 값이면 그대로 둔다 */
+  function syncIncentive(){
+    var product = toNum($('pProduct').value);
+    var auto = autoIncentive(payType, product);
+    if (auto !== null){
+      if (incentiveState !== 'manual'){
+        $('pIncentive').value = auto.toLocaleString('ko-KR');
+        incentiveState = 'auto';
+      }
+    } else {
+      if (incentiveState === 'auto'){
+        $('pIncentive').value = '';
+        incentiveState = 'empty';
+      }
+    }
   }
 
   function calcPenalty(){
     var product = toNum($('pProduct').value);
+    var keep = toNum($('pKeep').value);
+    var back = toNum($('pBack').value);
     var incentive = toNum($('pIncentive').value);
-    var refund = toNum($('pRefund').value);
 
-    var ratio = product > 0 ? refund / product : 0;
+    var ratio = product > 0 ? back / product : 0;
     var before = incentive * ratio;
     var realIncentive = Math.round(incentive * (1 - TAX));
     var finalAmount = Math.round(before * (1 - TAX));
-    var overRefund = product > 0 && refund > product;
+    var overAmount = product > 0 && back > product;
 
     $('pFinal').innerHTML = fmt(finalAmount) + '<span>원</span>';
-    $('pRatio').textContent = product > 0 ? pctStr(ratio) : '—';
+    $('pProductOut').textContent = product > 0 ? won(product) : '—';
+    $('pBackOut').textContent = product > 0 ? (won(back) + ' (' + pctStr(ratio) + ')') : '—';
+    $('pKeepOut').textContent = product > 0 ? won(keep) : '—';
     $('pRealInc').textContent = won(realIncentive);
     $('pBefore').textContent = won(before);
+    var pairHint = $('pairHint');
+    if (pairHint){
+      pairHint.textContent = product > 0
+        ? '회사에 남는 금액 ' + won(keep) + ' + 다시 받아간 금액 ' + won(back) + ' = ' + won(product)
+        : '판매한 상품금액을 먼저 입력하세요.';
+    }
 
     $('pFormula').textContent = product > 0
-      ? '인센티브 ' + won(incentive) + ' × 환불 ' + pctStr(ratio) + ' × 0.967' + (overRefund ? ' · 환불액이 판매금액보다 큽니다' : '')
+      ? '인센티브 ' + won(incentive) + ' × 다시 받아간 ' + pctStr(ratio) + ' × 0.967' + (overAmount ? ' · 금액이 판매금액보다 큽니다' : '')
       : '판매한 상품금액을 입력해 주세요.';
 
-    /* 인센티브 자동 세팅 안내 */
+    /* 인센티브 자동/직접 안내 */
     var auto = autoIncentive(payType, product);
     var badge = $('incBadge');
-    if (incentiveManual || auto === null){ badge.textContent = '직접 입력'; badge.className = 'badge manual'; }
-    else { badge.textContent = '자동'; badge.className = 'badge'; }
-    $('incHint').textContent = auto !== null
-      ? (payType === 'base' ? '기본급' : '올인센') + ' · ' + (fmt(product)) + '원 판매 기준 ' + won(auto) + '입니다.'
-      : '빠른 선택(264만원 / 198만원)을 고르면 인센티브가 자동으로 채워집니다.';
+    if (auto !== null && incentiveState === 'auto'){ badge.textContent = '자동'; badge.className = 'badge'; }
+    else { badge.textContent = '직접 입력'; badge.className = 'badge manual'; }
+
+    if (auto !== null){
+      $('incHint').textContent = incentiveState === 'manual'
+        ? '직접 입력한 값을 사용합니다. (자동 기준 ' + won(auto) + ')'
+        : (payType === 'base' ? '기본급' : '올인센') + ' · ' + fmt(product) + '원 판매 기준 ' + won(auto) + '입니다.';
+    } else if (product > 0){
+      $('incHint').textContent = won(product) + ' 판매 건은 자동 인센티브 기준이 없습니다. 받아간 인센티브를 직접 입력하세요.';
+    } else {
+      $('incHint').textContent = '판매한 상품금액을 입력하면 인센티브 기준을 안내합니다.';
+    }
 
     /* 빠른 선택 버튼 상태 */
+    var matched = false;
     document.querySelectorAll('#productQuick .chip').forEach(function(b){
-      b.classList.toggle('on', String(product) === b.dataset.product);
+      if (b.dataset.product === 'manual') return;
+      var on = product > 0 && String(product) === b.dataset.product;
+      if (on) matched = true;
+      b.classList.toggle('on', on);
     });
+    var manualChip = document.querySelector('#productQuick .chip[data-product="manual"]');
+    if (manualChip) manualChip.classList.toggle('on', !matched);
+
     document.querySelectorAll('#refundQuick .chip').forEach(function(b){
-      b.classList.toggle('on', refundPct !== null && String(refundPct) === b.dataset.rate);
+      var rate = parseInt(b.dataset.rate, 10);
+      var on = product > 0 && back === Math.round(product * rate / 100);
+      b.classList.toggle('on', on);
     });
 
     return {
       name: ($('pName').value || '').trim() || '(이름 없음)',
       payType: payType === 'base' ? '기본급' : '올인센',
-      product: product, incentive: incentive, refund: refund,
+      product: product, keep: keep, back: back, incentive: incentive,
       ratio: ratio, before: before, realIncentive: realIncentive, finalAmount: finalAmount
     };
   }
@@ -770,7 +893,8 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     lines.push('[비전 해지산정금액]');
     lines.push('사원: ' + r.name + ' (' + r.payType + ')');
     lines.push('판매 금액: ' + won(r.product) + ' / 인센티브: ' + won(r.incentive));
-    lines.push('사업주 환불: ' + won(r.refund) + ' (' + pctStr(r.ratio) + ')');
+    lines.push('사업주가 다시 받아간 금액: ' + won(r.back) + ' (' + pctStr(r.ratio) + ')');
+    lines.push('회사에 남는 금액: ' + won(r.keep));
     lines.push('세전 환수액: ' + won(r.before));
     lines.push('해지산정금액(3.3% 제외): ' + won(r.finalAmount));
     return lines.join('\n');
@@ -790,11 +914,11 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     try { localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, 30))); }
     catch(e){ toast('저장 공간을 사용할 수 없습니다.'); }
   }
-  function saveRecord(type, title, meta, amount, summary){
+  function saveRecord(type, title, meta, amount, summary, att){
     var arr = readHistory();
     arr.unshift({
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-      type: type, title: title, meta: meta, amount: amount, summary: summary,
+      type: type, title: title, meta: meta, att: att || '', amount: amount, summary: summary,
       at: new Date().toISOString()
     });
     writeHistory(arr);
@@ -836,8 +960,14 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       var meta = document.createElement('div');
       meta.className = 'h-meta';
       meta.textContent = item.meta + ' · ' + timeLabel(item.at);
-
       main.appendChild(top); main.appendChild(meta);
+
+      if (item.att){
+        var att = document.createElement('div');
+        att.className = 'h-meta';
+        att.textContent = item.att;
+        main.appendChild(att);
+      }
 
       var amt = document.createElement('div');
       amt.className = 'h-amt';
@@ -894,6 +1024,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     $('sEarly').value = early;
     $('sAbsent').value = absent;
     $('sHoliday').checked = true;
+    $('sMonday').checked = true;
   }
 
   function syncMonthStart(){
@@ -919,11 +1050,11 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     try { localStorage.setItem('visionHRCalc.last', JSON.stringify({
       sName: $('sName').value, sMonth: $('sMonth').value, sStart: $('sStart').value, sEnd: $('sEnd').value,
       sLate: $('sLate').value, sEarly: $('sEarly').value, sAbsent: $('sAbsent').value,
-      sHoliday: $('sHoliday').checked, sManualOn: $('sManualOn').checked, sManual: $('sManual').value,
-      sPer: $('sPer').value, rule: salaryRule,
+      sHoliday: $('sHoliday').checked, sMonday: $('sMonday').checked,
+      sManualOn: $('sManualOn').checked, sManual: $('sManual').value,
       pName: $('pName').value, payType: payType, pProduct: $('pProduct').value,
-      pIncentive: $('pIncentive').value, pRefund: $('pRefund').value, incentiveManual: incentiveManual,
-      refundPct: refundPct, tab: activeTab
+      pIncentive: $('pIncentive').value, pKeep: $('pKeep').value, pBack: $('pBack').value,
+      incentiveState: incentiveState, ratioSel: ratioSel, lastEdited: lastEdited, tab: activeTab
     })); } catch(e){}
   }
 
@@ -939,40 +1070,40 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     if (s.sMonth) $('sMonth').value = s.sMonth;
     if (s.sStart) $('sStart').value = s.sStart;
     if (s.sEnd) $('sEnd').value = s.sEnd;
-    if (s.sLate !== undefined) $('sLate').value = s.sLate;
-    if (s.sEarly !== undefined) $('sEarly').value = s.sEarly;
+    if (s.sLate !== undefined) $('sLate').value = hStr(clampHours(s.sLate));
+    if (s.sEarly !== undefined) $('sEarly').value = hStr(clampHours(s.sEarly));
     if (s.sAbsent !== undefined) $('sAbsent').value = s.sAbsent;
     $('sHoliday').checked = !!s.sHoliday;
+    if (s.sMonday !== undefined) $('sMonday').checked = !!s.sMonday;
     $('sManualOn').checked = !!s.sManualOn;
     $('manualWrap').hidden = !s.sManualOn;
     if (s.sManual !== undefined) $('sManual').value = s.sManual;
-    if (s.sPer) $('sPer').value = s.sPer;
-    if (s.rule){ salaryRule = s.rule; markSeg('rule', s.rule); }
-    $('perWrap').hidden = salaryRule !== 'per';
     if (s.pName) $('pName').value = s.pName;
-    if (s.payType){ payType = s.payType; markSeg('pay', s.payType); }
+    if (s.payType){ payType = s.payType; markPay(s.payType); }
     if (s.pProduct) $('pProduct').value = s.pProduct;
-    if (s.pIncentive) $('pIncentive').value = s.pIncentive;
-    if (s.pRefund) $('pRefund').value = s.pRefund;
-    incentiveManual = !!s.incentiveManual;
-    if (s.refundPct !== undefined) refundPct = s.refundPct;
+    if (s.pIncentive !== undefined) $('pIncentive').value = s.pIncentive;
+    if (s.pKeep !== undefined) $('pKeep').value = s.pKeep;
+    if (s.pBack !== undefined) $('pBack').value = s.pBack;
+    else if (s.pRefund !== undefined) $('pBack').value = s.pRefund; /* 이전 저장값 호환 */
+    if (s.incentiveState){
+      incentiveState = s.incentiveState;
+    } else {
+      var auto0 = autoIncentive(payType, toNum($('pProduct').value));
+      var cur = toNum($('pIncentive').value);
+      incentiveState = (auto0 !== null && cur === auto0) ? 'auto' : (cur ? 'manual' : (auto0 !== null ? 'auto' : 'empty'));
+    }
+    if (s.ratioSel !== undefined) ratioSel = s.ratioSel;
+    else if (s.refundPct !== undefined) ratioSel = s.refundPct;
+    if (s.lastEdited) lastEdited = s.lastEdited;
     if (s.tab) setTab(s.tab, false);
   }
 
-  function markSeg(kind, value){
-    if (kind === 'rule'){
-      document.querySelectorAll('[data-rule]').forEach(function(b){
-        var on = b.dataset.rule === value;
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-checked', on ? 'true' : 'false');
-      });
-    } else {
-      document.querySelectorAll('[data-pay]').forEach(function(b){
-        var on = b.dataset.pay === value;
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-checked', on ? 'true' : 'false');
-      });
-    }
+  function markPay(value){
+    document.querySelectorAll('[data-pay]').forEach(function(b){
+      var on = b.dataset.pay === value;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
   }
 
   function bind(){
@@ -984,19 +1115,23 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       });
     });
 
-    /* 스테퍼 */
+    /* 스테퍼 (시간은 0.5 단위) */
     document.querySelectorAll('[data-step]').forEach(function(btn){
       btn.addEventListener('click', function(){
         var parts = btn.dataset.step.split(':');
         var el = $(parts[0]);
-        var delta = parseInt(parts[1], 10);
-        el.value = clampInt((parseInt(el.value,10) || 0) + delta, 0, 31);
+        var delta = parseFloat(parts[1]);
+        if (parts[0] === 'sLate' || parts[0] === 'sEarly'){
+          el.value = hStr(clampHours((parseFloat(el.value) || 0) + delta));
+        } else {
+          el.value = clampInt((parseInt(el.value,10) || 0) + delta, 0, 31);
+        }
         refresh();
       });
     });
 
-    ['sName','sStart','sEnd','sLate','sEarly','sAbsent','sManual','sHoliday','sManualOn',
-     'pName','pProduct','pIncentive','pRefund','sPer'].forEach(function(id){
+    ['sName','sStart','sEnd','sLate','sEarly','sAbsent','sManual','sHoliday','sMonday','sManualOn',
+     'pName','pProduct','pIncentive','pKeep','pBack'].forEach(function(id){
       $(id).addEventListener('input', refresh);
       $(id).addEventListener('change', refresh);
     });
@@ -1008,30 +1143,16 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       refresh();
     });
 
-    /* 차감 기준 */
-    document.querySelectorAll('[data-rule]').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        salaryRule = btn.dataset.rule;
-        markSeg('rule', salaryRule);
-        $('perWrap').hidden = salaryRule !== 'per';
-        refresh();
-      });
-    });
-
     /* 급여구조 */
     document.querySelectorAll('[data-pay]').forEach(function(btn){
       btn.addEventListener('click', function(){
         payType = btn.dataset.pay;
-        markSeg('pay', payType);
+        markPay(payType);
         var product = toNum($('pProduct').value);
-        var auto = autoIncentive(payType, product);
-        if (auto !== null && !incentiveManual){
-          $('pIncentive').value = auto.toLocaleString('ko-KR');
-        } else if (auto !== null){
-          /* 직접 입력 상태에서도 구조를 바꾸면 자동으로 되돌린다 */
-          incentiveManual = false;
-          $('pIncentive').value = auto.toLocaleString('ko-KR');
+        if (autoIncentive(payType, product) !== null){
+          incentiveState = 'auto';  /* 구조를 바꾸면 자동값으로 되돌린다 */
         }
+        syncIncentive();
         refresh();
       });
     });
@@ -1040,45 +1161,62 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     document.querySelectorAll('#productQuick .chip').forEach(function(btn){
       btn.addEventListener('click', function(){
         var p = btn.dataset.product;
-        $('pProduct').value = Number(p).toLocaleString('ko-KR');
-        var auto = autoIncentive(payType, p);
-        if (auto !== null){
-          incentiveManual = false;
-          $('pIncentive').value = auto.toLocaleString('ko-KR');
+        if (p === 'manual'){
+          /* 직접입력: 금액을 비우고 입력칸으로 이동 */
+          $('pProduct').value = '';
+          if (incentiveState === 'auto'){ $('pIncentive').value = ''; incentiveState = 'empty'; }
+          syncPairOnProductChange();
+          $('pProduct').focus();
+          refresh();
+          return;
         }
-        applyRefundPct();
+        $('pProduct').value = Number(p).toLocaleString('ko-KR');
+        if (autoIncentive(payType, p) !== null) incentiveState = 'auto';  /* 264만·198만은 자동값으로 재설정 */
+        syncIncentive();
+        syncPairOnProductChange();
         refresh();
       });
     });
 
-    /* 환불 비율 빠른 선택 */
+    /* 다시 받아간 비율 빠른 선택 */
     document.querySelectorAll('#refundQuick .chip').forEach(function(btn){
       btn.addEventListener('click', function(){
-        refundPct = parseInt(btn.dataset.rate, 10);
-        applyRefundPct();
+        ratioSel = parseInt(btn.dataset.rate, 10);
+        applyRatio();
         refresh();
       });
     });
 
     /* 금액 입력 포맷 */
-    ['pProduct','pIncentive','pRefund','sPer'].forEach(function(id){
+    ['pProduct','pIncentive','pKeep','pBack'].forEach(function(id){
       $(id).addEventListener('input', function(){
         formatMoneyInput($(id));
-        if (id === 'pProduct'){ applyRefundPct(); }
-        if (id === 'pRefund'){ syncRefundPct(); }
+        if (id === 'pProduct'){ syncIncentive(); syncPairOnProductChange(); refresh(); }
+        if (id === 'pKeep'){ lastEdited = 'keep'; ratioSel = null; setMoneyPair(); refresh(); }
+        if (id === 'pBack'){ lastEdited = 'back'; ratioSel = null; setMoneyPair(); refresh(); }
       });
     });
 
-    /* 인센티브 직접 수정 → 자동 해제 */
+    /* 인센티브 직접 수정 → 직접 입력 상태 */
     $('pIncentive').addEventListener('input', function(){
-      var product = toNum($('pProduct').value);
-      var auto = autoIncentive(payType, product);
-      var cur = toNum($('pIncentive').value);
-      incentiveManual = !(auto !== null && auto === cur);
+      var v = digits($('pIncentive').value);
+      var auto = autoIncentive(payType, toNum($('pProduct').value));
+      if (!v) incentiveState = 'empty';
+      else if (auto !== null && Number(v) === auto) incentiveState = 'auto';
+      else incentiveState = 'manual';
+      refresh();
+    });
+
+    /* 시간 입력은 0.5 단위로 정리 */
+    ['sLate','sEarly'].forEach(function(id){
+      $(id).addEventListener('change', function(){
+        $(id).value = hStr(clampHours($(id).value));
+        refresh();
+      });
     });
 
     /* 숫자 입력 범위 */
-    ['sLate','sEarly','sAbsent','sManual'].forEach(function(id){
+    ['sAbsent','sManual'].forEach(function(id){
       $(id).addEventListener('blur', function(){ $(id).value = clampInt($(id).value, 0, 31); refresh(); });
     });
 
@@ -1089,15 +1227,18 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     $('sSave').addEventListener('click', function(){
       var r = calcSalary();
       if (r.invalid){ toast('기간을 먼저 확인해 주세요.'); return; }
-      saveRecord('salary', r.name, (r.start ? r.start.slice(5) : '') + '~' + (r.end ? r.end.slice(5) : '') + ' · ' + r.recognized + '일',
-        won(r.net), salarySummary(r));
+      saveRecord('salary', r.name,
+        (r.start ? r.start.slice(5) : '') + '~' + (r.end ? r.end.slice(5) : '') + ' · 인정 ' + r.recognized + '일',
+        won(r.net), salarySummary(r),
+        '지각 ' + hStr(r.lateH) + '시간 / 조퇴 ' + hStr(r.earlyH) + '시간 / 결근 ' + r.absent + '일');
     });
 
     $('pSave').addEventListener('click', function(){
       var r = calcPenalty();
       if (!r.product){ toast('판매 금액을 입력해 주세요.'); return; }
+      if (!r.incentive){ toast('받아간 인센티브를 입력해 주세요.'); return; }
       saveRecord('penalty', r.name, r.payType + ' · 환불 ' + pctStr(r.ratio),
-        won(r.finalAmount), penaltySummary(r));
+        won(r.finalAmount), penaltySummary(r), '');
     });
 
     $('hClear').addEventListener('click', function(){
