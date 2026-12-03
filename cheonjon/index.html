@@ -576,7 +576,7 @@
       var drawBtn = $("drawBtn");
       drawBtn.hidden = hasDraw;
       drawBtn.disabled = S.drawing || list.length === 0;
-      $("turnout").textContent = hasDraw ? "한 판 더 하려면 아래 버튼을 눌러요"
+      $("turnout").textContent = hasDraw ? "결과는 모두에게 똑같이 보여요"
         : (list.length < 2 ? "2명 이상 모이면 더 재밌어요" : list.length + "명 중 한 명이 찬조!");
       // "한 판 더" primary when result exists
       if (hasDraw){
