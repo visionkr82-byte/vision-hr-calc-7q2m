@@ -219,14 +219,15 @@
   <!-- 참여 전 -->
   <section class="card" id="joinCard">
     <div class="stack-wrap"><div class="stack" id="joinStack" hidden></div></div>
-    <p class="label">닉네임을 적고 참여해 주세요</p>
+    <p class="label" id="joinLabel">닉네임을 적고 참여해 주세요</p>
     <div class="nickrow" style="margin-top:9px">
       <button class="av-pick" id="avPick" aria-label="아바타 바꾸기">🐻</button>
       <input id="nick" type="text" inputmode="text" autocomplete="nickname" enterkeyhint="done"
              maxlength="12" placeholder="닉네임" aria-label="닉네임">
     </div>
     <button class="btn primary join-btn" id="joinBtn" style="margin-top:12px">참여하기</button>
-    <p class="hint">같은 링크를 연 사람 모두에게 <b>실시간</b>으로 보여요</p>
+    <button class="btn ghost sm" id="cancelEdit" hidden style="margin-top:8px">취소</button>
+    <p class="hint" id="joinHint">같은 링크를 연 사람 모두에게 <b>실시간</b>으로 보여요</p>
   </section>
 
   <!-- 참여 후 -->
@@ -367,7 +368,7 @@
     seen: {},               // ntfy message id -> true
     out: {},                // event uid published by me
     drawing: false,
-    pendingResult: false
+    editing: false
   };
 
   var lastAnnounce = 0;
@@ -427,22 +428,23 @@
     if (ev.type === "join"){
       if (!ev.id) return;
       var known = !!S.players[ev.id];
-      var p = S.players[ev.id] || { id:ev.id, t:0 };
-      if (p.t && t < p.t) return;              // older event
+      var p = S.players[ev.id] || { id:ev.id, t:t, lastAt:0 };
+      p.t = p.t || t;                          // 처음 들어온 순서는 고정
+      if (t < (p.lastAt||0)) return;           // 더 오래된 이벤트
       p.nick = clampNick(ev.nick) || "손님";
       p.av = ev.av || p.av || pick(AVATARS);
-      p.t = t; p.left = false;
+      p.lastAt = t; p.left = false;
       S.players[ev.id] = p;
       render();
       // 누가 새로 들어오면, 내 정보를 한 번 다시 알려 내역이 오래된 경우에도 목록이 맞춰지게
       if (!known && S.me && ev.id !== S.me.id && joinedMe()) reannounce();
     } else if (ev.type === "leave"){
       var q = S.players[ev.id];
-      if (q && t >= (q.t||0)){ q.left = true; q.t = t; }
+      if (q && t >= (q.lastAt||0)){ q.left = true; q.lastAt = t; }
       render();
     } else if (ev.type === "nick"){
       var n = S.players[ev.id];
-      if (n && t >= (n.t||0)){ n.nick = clampNick(ev.nick) || n.nick; n.t = t; if (ev.av) n.av = ev.av; }
+      if (n && t >= (n.lastAt||0)){ n.nick = clampNick(ev.nick) || n.nick; n.lastAt = t; if (ev.av) n.av = ev.av; }
       if (S.me && ev.id === S.me.id){ S.me.nick = clampNick(ev.nick) || S.me.nick; if(ev.av) S.me.av = ev.av; saveId(S.me); }
       render();
     } else if (ev.type === "reset"){
@@ -546,7 +548,7 @@
     } else { stack.innerHTML = ""; stack.hidden = true; }
 
     var mine = joinedMe();
-    $("joinCard").hidden = mine;
+    $("joinCard").hidden = mine && !S.editing;
     $("playCard").hidden = !mine;
 
     if (mine){
@@ -600,6 +602,13 @@
     var nick = clampNick($("nick").value);
     if (!nick){ $("nick").focus(); toast("닉네임을 적어 주세요"); return; }
     var av = $("avPick").textContent || pick(AVATARS);
+    if (S.editing && S.me && joinedMe()){
+      S.me.nick = nick; S.me.av = av; saveId(S.me);
+      S.editing = false; setEditUI(false); render();
+      send({ type:"nick", id:S.me.id, nick:nick, av:av });
+      $("nick").blur(); blip(520); toast("닉네임을 바꿨어요");
+      return;
+    }
     if (!S.me){ S.me = { id: uid(), nick: nick, av: av }; }
     S.me.nick = nick; S.me.av = av;
     saveId(S.me);
@@ -615,16 +624,25 @@
     render();
     toast("나갔어요. 다시 들어오려면 참여하기를 눌러 주세요");
   }
+  function setEditUI(on){
+    $("joinLabel").textContent = on ? "새 닉네임을 적어 주세요" : "닉네임을 적고 참여해 주세요";
+    $("joinBtn").textContent = on ? "저장" : "참여하기";
+    $("cancelEdit").hidden = !on;
+    $("joinHint").hidden = on;
+  }
   function editNick(){
     if (!S.me) return;
-    var v = window.prompt("새 닉네임 (최대 12자)", S.me.nick);
-    if (v === null) return;
-    var nick = clampNick(v);
-    if (!nick){ toast("닉네임이 비어 있어요"); return; }
-    var av = Math.random() < 0.5 ? pick(AVATARS) : S.me.av;
-    S.me.nick = nick; S.me.av = av; saveId(S.me);
-    $("avPick").textContent = av;
-    send({ type:"nick", id:S.me.id, nick:nick, av:av });
+    S.editing = true;
+    $("nick").value = S.me.nick;
+    $("avPick").textContent = S.me.av;
+    setEditUI(true);
+    render();
+    setTimeout(function(){ try{ $("nick").focus(); $("nick").select(); }catch(e){} }, 90);
+  }
+  function cancelEdit(){
+    S.editing = false;
+    setEditUI(false);
+    render();
   }
   function doDraw(){
     if (S.drawing) return;
@@ -798,7 +816,10 @@
     render();
 
     $("joinBtn").addEventListener("click", joinRoom);
-    $("nick").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); joinRoom(); } });
+    $("nick").addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); joinRoom(); }
+      if (e.key === "Escape" && S.editing){ e.preventDefault(); cancelEdit(); }
+    });
     $("nick").addEventListener("input", function(){
       var v = $("nick").value;
       if (v.length > 12) $("nick").value = v.slice(0,12);
@@ -812,6 +833,7 @@
       if (S.me && joinedMe()){ S.me.av = next; saveId(S.me); send({ type:"nick", id:S.me.id, nick:S.me.nick, av:next }); }
     });
     $("editBtn").addEventListener("click", editNick);
+    $("cancelEdit").addEventListener("click", cancelEdit);
     $("leaveBtn").addEventListener("click", leaveRoom);
     $("drawBtn").addEventListener("click", doDraw);
     $("shareBtn").addEventListener("click", shareRoom);
