@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>천존 · 오늘의 찬조</title>
+<meta name="description" content="단톡방에서 오늘의 찬조를 정하는 미니게임, 천존.">
+<meta name="theme-color" content="#FFF7EF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="천존">
+<meta property="og:title" content="천존 · 오늘의 찬조">
+<meta property="og:description" content="누가 오늘의 찬조를 할까? 링크 눌러서 참여하고 뽑아보세요.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FFE9D6'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --cream:#FFF7EF; --coral:#F2654A; --coral-lt:#FF8E6B; --coral-dk:#D24E37;
+    --brown:#4A342A; --brown-2:#7A5B49; --brown-3:#A5978C;
+    --line:#F2E3D5; --card:rgba(255,255,255,.86);
+    --shadow:0 12px 30px rgba(176,116,74,.14);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh; min-height:100dvh;
+    font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,'Segoe UI',sans-serif;
+    color:var(--brown);
+    background:
+      radial-gradient(120% 70% at 50% -12%, #FFE3CC 0%, rgba(255,227,204,0) 62%),
+      radial-gradient(90% 55% at 100% 8%, #FFEFD9 0%, rgba(255,239,217,0) 60%),
+      radial-gradient(80% 50% at 0% 30%, #FFE9EC 0%, rgba(255,233,236,0) 55%),
+      var(--cream);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .blob{position:fixed; border-radius:50%; filter:blur(46px); opacity:.55; pointer-events:none; z-index:0}
+  .b1{width:250px;height:250px;background:#FFD3BC;top:-70px;left:-70px}
+  .b2{width:220px;height:220px;background:#FFE0B8;top:120px;right:-90px}
+  .b3{width:240px;height:240px;background:#FBE0E6;bottom:-90px;left:-60px}
+  .wrap{position:relative; z-index:1; width:100%; max-width:480px; margin:0 auto;
+    padding:calc(14px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));}
+  /* ---------- top ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.78);
+    border:1px solid #FFEEDD;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;
+    color:var(--brown-2);letter-spacing:-.01em;box-shadow:0 4px 14px rgba(176,116,74,.08)}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:#5ECB8E;box-shadow:0 0 0 3px rgba(94,203,142,.18)}
+  .badge.off .dot{background:#E7B44C;box-shadow:0 0 0 3px rgba(231,180,76,.18)}
+  .badge.off2 .dot{background:#D9C7BA;box-shadow:none}
+  .icon-btn{appearance:none;border:0;background:rgba(255,255,255,.8);border:1px solid #FFEEDD;
+    width:38px;height:38px;border-radius:13px;font-size:16px;line-height:1;cursor:pointer;
+    box-shadow:0 4px 14px rgba(176,116,74,.08);transition:transform .12s}
+  .icon-btn:active{transform:scale(.92)}
+  /* ---------- hero ---------- */
+  .hero{text-align:center;padding:14px 0 6px;position:relative}
+  .logo{position:relative;display:inline-block;margin:0;font-size:82px;line-height:.98;font-weight:900;
+    letter-spacing:-.055em;
+    background:linear-gradient(180deg,#FF9C74 0%,#F2654A 55%,#DB5238 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-text-stroke:1px rgba(255,255,255,.55);
+    filter:drop-shadow(0 6px 0 rgba(255,214,190,.9)) drop-shadow(0 12px 20px rgba(226,90,63,.22));
+  }
+  .spark{position:absolute;font-size:19px;color:#F7A03B;animation:twinkle 2.6s ease-in-out infinite}
+  .sp1{top:-6px;right:-24px}
+  .sp2{bottom:8px;left:-26px;font-size:14px;animation-delay:.9s;color:#F58BA0}
+  .sp3{top:16px;left:-40px;font-size:11px;animation-delay:1.6s;color:#7DC9A6}
+  @keyframes twinkle{0%,100%{opacity:.35;transform:scale(.85) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(12deg)}}
+  .tagline{margin:12px 0 0;font-size:15px;font-weight:700;color:var(--brown-2);letter-spacing:-.01em}
+  .tagline b{color:var(--coral)}
+  /* ---------- card ---------- */
+  .card{background:var(--card);border:1px solid rgba(255,255,255,.9);border-radius:26px;
+    box-shadow:var(--shadow);padding:18px 16px;margin-top:16px;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .card.tight{padding:14px}
+  .label{margin:0;font-size:13px;font-weight:800;color:var(--brown-3);letter-spacing:-.01em}
+  .label b{color:var(--coral);font-size:15px}
+  /* join */
+  .stack{display:flex;align-items:center;justify-content:center;gap:-8px;margin-bottom:4px;min-height:0}
+  .stack-wrap{display:flex;justify-content:center;margin:2px 0 12px}
+  .stack .av{width:30px;height:30px;border-radius:50%;background:#FFF0E2;border:2px solid #fff;
+    display:grid;place-items:center;font-size:15px;margin-left:-9px;box-shadow:0 2px 6px rgba(176,116,74,.14)}
+  .stack .av:first-child{margin-left:0}
+  .stack .more{font-size:11.5px;font-weight:800;color:var(--brown-3);margin-left:6px;align-self:center}
+  .nickrow{display:flex;align-items:center;gap:10px;background:#FFFBF6;border:1.5px solid var(--line);
+    border-radius:18px;padding:6px 6px 6px 8px;transition:border-color .15s, box-shadow .15s}
+  .nickrow:focus-within{border-color:#FFC4AE;box-shadow:0 0 0 4px rgba(255,180,150,.18)}
+  .av-pick{width:44px;height:44px;flex:0 0 44px;border-radius:14px;border:0;background:#FFF1E2;
+    font-size:22px;line-height:1;cursor:pointer;transition:transform .12s;display:grid;place-items:center}
+  .av-pick:active{transform:scale(.92) rotate(-6deg)}
+  input#nick{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16.5px;font-weight:700;
+    color:var(--brown);padding:10px 2px;outline:none;letter-spacing:-.01em}
+  input#nick::placeholder{color:#C9B7A9;font-weight:600}
+  .btn{appearance:none;border:0;width:100%;border-radius:20px;padding:17px 18px;font:inherit;
+    font-size:16.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;
+    transition:transform .1s ease, box-shadow .12s ease, background .15s;display:flex;align-items:center;
+    justify-content:center;gap:8px}
+  .btn.primary{background:linear-gradient(180deg,var(--coral-lt),var(--coral));color:#fff;
+    box-shadow:0 6px 0 var(--coral-dk), 0 12px 22px rgba(226,90,63,.26)}
+  .btn.primary:active{transform:translateY(4px);box-shadow:0 2px 0 var(--coral-dk), 0 6px 12px rgba(226,90,63,.22)}
+  .btn.primary:disabled{background:linear-gradient(180deg,#EFE2D7,#E4D3C5);color:#B0A094;
+    box-shadow:0 6px 0 #D5C3B4;cursor:default;transform:none}
+  .btn.ghost{background:#fff;color:var(--brown-2);border:1.5px solid var(--line);
+    box-shadow:0 3px 0 #EFE0D2, 0 6px 14px rgba(140,95,62,.08)}
+  .btn.ghost:active{transform:translateY(2px);box-shadow:0 1px 0 #EFE0D2}
+  .btn.sm{padding:13px 14px;font-size:14.5px;border-radius:16px}
+  .btn:disabled{opacity:.75}
+  .hint{margin:11px 2px 0;text-align:center;font-size:12px;line-height:1.5;font-weight:600;color:var(--brown-3)}
+  .hint b{color:var(--coral)}
+  .join-btn{margin-top:12px}
+  /* players */
+  .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .link{appearance:none;border:0;background:none;font:inherit;font-size:12.5px;font-weight:800;
+    color:var(--brown-3);text-decoration:underline;text-underline-offset:3px;padding:4px 2px;cursor:pointer}
+  .players{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .player{display:flex;align-items:center;gap:10px;background:#FFFCF8;border:1px solid #FBEEDF;
+    border-radius:16px;padding:8px 12px 8px 8px;animation:pop .28s cubic-bezier(.2,1.4,.5,1)}
+  @keyframes pop{from{opacity:0;transform:scale(.94) translateY(4px)}to{opacity:1;transform:none}}
+  .player .av{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#FFF1E2;
+    display:grid;place-items:center;font-size:19px}
+  .player .nm{flex:1;min-width:0;font-size:15.5px;font-weight:800;letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .player.me{background:linear-gradient(180deg,#FFF6EE,#FFEFE4);border-color:#FFDCC8}
+  .chip{font-size:10.5px;font-weight:900;color:#fff;background:var(--coral);border-radius:999px;
+    padding:3px 8px;letter-spacing:0}
+  .chip.soft{background:#F0E4D8;color:var(--brown-3)}
+  .empty{text-align:center;font-size:13px;font-weight:700;color:var(--brown-3);padding:18px 8px}
+  .empty .big{display:block;font-size:26px;margin-bottom:6px}
+  .drawwrap{margin-top:14px}
+  .turnout{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:9px;font-size:12px;
+    font-weight:700;color:var(--brown-3)}
+  /* result strip in card */
+  .strip{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#FFF3E4,#FFEADA);
+    border:1px solid #FFDCC2;border-radius:18px;padding:10px 12px;margin-bottom:12px}
+  .strip .av{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:20px}
+  .strip .txt{flex:1;min-width:0;font-size:13px;font-weight:800;color:#8A6448}
+  .strip .txt b{display:block;font-size:15.5px;color:var(--brown);letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .strip .mini{appearance:none;border:0;background:#fff;border-radius:11px;padding:8px 11px;font:inherit;
+    font-size:12px;font-weight:900;color:var(--coral);box-shadow:0 2px 6px rgba(176,116,74,.14);cursor:pointer}
+  /* share row */
+  .sharerow{display:flex;gap:8px;margin-top:10px}
+  .sharerow .btn{flex:1}
+  .roomcode{display:flex;justify-content:center;gap:6px;align-items:center;margin-top:12px;
+    font-size:11.5px;font-weight:700;color:#BFAE9F;letter-spacing:.02em}
+  .roomcode code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#9C8878;background:#FBF1E7;
+    padding:2px 7px;border-radius:7px}
+  /* ---------- overlay ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(52,33,24,.5);
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);display:flex;align-items:center;
+    justify-content:center;padding:20px;animation:fade .2s ease}
+  .overlay[hidden]{display:none}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .ocard{position:relative;width:100%;max-width:360px;background:linear-gradient(180deg,#FFFDFA,#FFF4E9);
+    border-radius:30px;padding:26px 20px 20px;text-align:center;
+    box-shadow:0 24px 60px rgba(60,34,22,.34), inset 0 1px 0 #fff;animation:rise .32s cubic-bezier(.2,1.3,.5,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+  .close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;
+    background:#F3E6D9;color:#9C8878;font-size:14px;font-weight:900;cursor:pointer}
+  .spin-label{font-size:13px;font-weight:900;color:var(--brown-3);letter-spacing:.02em}
+  .spin-av{width:104px;height:104px;margin:14px auto 6px;border-radius:32px;background:#FFF1E2;
+    display:grid;place-items:center;font-size:58px;box-shadow:inset 0 0 0 3px #FFE3CB;
+    animation:shake .16s linear infinite}
+  @keyframes shake{0%{transform:rotate(-2.5deg) scale(1)}50%{transform:rotate(2.5deg) scale(1.03)}100%{transform:rotate(-2.5deg) scale(1)}}
+  .spin-nm{font-size:20px;font-weight:900;color:var(--brown);letter-spacing:-.02em;min-height:28px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spin-dots{display:flex;justify-content:center;gap:6px;margin-top:16px}
+  .spin-dots i{width:7px;height:7px;border-radius:50%;background:#F3CBB2;animation:bounce 1s infinite}
+  .spin-dots i:nth-child(2){animation-delay:.15s}
+  .spin-dots i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
+  .kick{font-size:14px;font-weight:900;color:#C08A5E;letter-spacing:.01em}
+  .r-av{width:112px;height:112px;margin:10px auto 8px;border-radius:34px;background:#fff;
+    display:grid;place-items:center;font-size:62px;box-shadow:0 10px 24px rgba(226,90,63,.18), inset 0 0 0 3px #FFE3CB;
+    animation:bop 2.2s ease-in-out infinite}
+  @keyframes bop{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+  .r-name{font-size:30px;font-weight:900;letter-spacing:-.03em;color:var(--brown);line-height:1.15;
+    word-break:break-all;margin:0 2px}
+  .r-name .nim{color:var(--coral);font-size:22px;font-weight:900;margin-left:1px}
+  .r-badge{display:inline-flex;align-items:center;gap:6px;margin:12px 0 16px;padding:8px 16px;border-radius:999px;
+    background:linear-gradient(180deg,#FFEDD9,#FFE0C4);color:#C2593C;font-size:14px;font-weight:900;
+    box-shadow:inset 0 0 0 1px #FFD3B4}
+  .r-me{font-size:12.5px;font-weight:800;color:#B08A70;margin:-8px 0 14px}
+  .r-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:3px;opacity:.95;
+    animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) Rotate(720deg);opacity:.9}}
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+    background:rgba(58,38,28,.94);color:#fff;font-size:13px;font-weight:800;padding:12px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:80;white-space:nowrap;
+    box-shadow:0 10px 24px rgba(0,0,0,.2)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .foot{text-align:center;font-size:11px;font-weight:700;color:#C6B4A5;margin-top:18px;letter-spacing:.01em}
+  @media (max-width:360px){ .logo{font-size:70px} .wrap{padding-left:14px;padding-right:14px} }
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important} }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="badge" id="status"><span class="dot"></span><span id="statusTxt">연결 중…</span></div>
+    <button class="icon-btn" id="shareTop" aria-label="방 링크 공유">🔗</button>
+  </div>
+
+  <div class="hero">
+    <h1 class="logo">천존<span class="spark sp1">✦</span><span class="spark sp2">✦</span><span class="spark sp3">✦</span></h1>
+    <p class="tagline">오늘의 <b>찬조</b>, 여기서 정해요</p>
+  </div>
+
+  <!-- 참여 전 -->
+  <section class="card" id="joinCard">
+    <div class="stack-wrap"><div class="stack" id="joinStack" hidden></div></div>
+    <p class="label">닉네임을 적고 참여해 주세요</p>
+    <div class="nickrow" style="margin-top:9px">
+      <button class="av-pick" id="avPick" aria-label="아바타 바꾸기">🐻</button>
+      <input id="nick" type="text" inputmode="text" autocomplete="nickname" enterkeyhint="done"
+             maxlength="12" placeholder="닉네임" aria-label="닉네임">
+    </div>
+    <button class="btn primary join-btn" id="joinBtn" style="margin-top:12px">참여하기</button>
+    <p class="hint">같은 링크를 연 사람 모두에게 <b>실시간</b>으로 보여요</p>
+  </section>
+
+  <!-- 참여 후 -->
+  <section class="card" id="playCard" hidden>
+    <div class="phead">
+      <p class="label">지금 <b id="count">0</b>명 참여 중</p>
+      <button class="link" id="editBtn">내 닉네임 바꾸기</button>
+    </div>
+    <ul class="players" id="players"></ul>
+    <div class="drawwrap" id="drawwrap">
+      <div class="strip" id="strip" hidden>
+        <div class="av" id="stripAv">🐰</div>
+        <div class="txt">이번 판 찬조<b id="stripName">—</b></div>
+        <button class="mini" id="stripOpen">결과 보기</button>
+      </div>
+      <button class="btn primary" id="drawBtn">오늘의 찬조 뽑기</button>
+      <div class="turnout" id="turnout"></div>
+    </div>
+    <div class="sharerow">
+      <button class="btn ghost sm" id="shareBtn">단톡방에 공유하기</button>
+      <button class="btn ghost sm" id="leaveBtn" style="flex:0 0 108px">나가기</button>
+    </div>
+    <div class="roomcode">방 코드 <code id="roomCode">—</code></div>
+  </section>
+
+  <p class="foot">천존 · 오늘의 찬조</p>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="ocard" role="dialog" aria-modal="true" aria-live="polite">
+    <button class="close" id="closeBtn" aria-label="닫기">✕</button>
+    <div id="spinStage">
+      <div class="spin-label">오늘의 찬조는…</div>
+      <div class="spin-av" id="spinAv">🐻</div>
+      <div class="spin-nm" id="spinNm">—</div>
+      <div class="spin-dots"><i></i><i></i><i></i></div>
+    </div>
+    <div id="resultStage" hidden>
+      <div class="kick">오늘의 찬조는</div>
+      <div class="r-av" id="rAv">🐰</div>
+      <div class="r-name"><span id="rNm">—</span><span class="nim">님!</span></div>
+      <div class="r-badge">🎉 당첨 🎉</div>
+      <div class="r-me" id="rMe" hidden>오늘은 나야… 😇</div>
+      <div class="r-actions">
+        <button class="btn ghost sm" id="copyResult">결과 복사하기</button>
+        <button class="btn primary sm" id="againBtn">한 판 더</button>
+        <button class="btn ghost sm" id="clearBtn" style="border:0;background:none;box-shadow:none;color:#B9A695;font-size:12.5px">멤버 모두 지우고 새로</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="confetti" id="confetti" hidden></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  /* ------------------------------------------------------------------ util */
+  var $ = function(id){ return document.getElementById(id); };
+  var HOST = "https://ntfy.sh";
+  var ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
+  var AVATARS = ["🐻","🐰","🐱","🦊","🐶","🐹","🐧","🐨","🦄","🐯","🐷","🐸","🍑","🍓","🍊","🥐","🍩","🧁","🍰","🍮","🐼","🐥"];
+
+  function uid(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g,"").slice(0,16);
+    var s="", i; for(i=0;i<16;i++) s += ALPHA[Math.floor(Math.random()*ALPHA.length)];
+    return s;
+  }
+  function rid(n){ var s="",i; for(i=0;i<n;i++) s += ALPHA[Math.floor(Math.random()*ALPHA.length)]; return s; }
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function clampNick(v){
+    return String(v||"").replace(/[\u0000-\u001f\u007f<>]/g,"").replace(/\s+/g," ").trim().slice(0,12);
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  var toastT = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("on"); }, 2200);
+  }
+  function copyText(text, okMsg){
+    var done = function(){ toast(okMsg || "복사했어요"); };
+    if (navigator.clipboard && navigator.clipboard.writeText && location.protocol === "https:"){
+      navigator.clipboard.writeText(text).then(done, function(){ legacyCopy(text, done); });
+    } else { legacyCopy(text, done); }
+  }
+  function legacyCopy(text, done){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly","");
+      ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy"); document.body.removeChild(ta);
+      if (ok) done(); else toast("복사가 안 돼요. 주소창의 링크를 복사해 주세요");
+    }catch(e){ toast("복사가 안 돼요. 주소창의 링크를 복사해 주세요"); }
+  }
+
+  /* ------------------------------------------------------------------ room */
+  var params = new URLSearchParams(location.search);
+  var room = (params.get("room") || "").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,12);
+  var fresh = false;
+  if (!room || room.length < 4){
+    room = rid(6); fresh = true;
+    try{
+      var u = new URL(location.href); u.searchParams.set("room", room);
+      history.replaceState(null, "", u.toString());
+    }catch(e){}
+  }
+  var TOPIC = "cheonjon-r-" + room;
+  var TOPIC_URL = HOST + "/" + TOPIC;
+  var SS_URL = TOPIC_URL + "/sse";
+  var JS_URL = TOPIC_URL + "/json";
+
+  function roomURL(){
+    try{ var u = new URL(location.href); u.searchParams.set("room", room); u.hash=""; return u.toString(); }
+    catch(e){ return location.origin + location.pathname + "?room=" + room; }
+  }
+
+  /* --------------------------------------------------------------- identity */
+  var ID_KEY = "cheonjon.id." + room;
+  function loadId(){
+    try{ var raw = localStorage.getItem(ID_KEY); if(!raw) return null;
+      var o = JSON.parse(raw); if(!o || !o.id) return null;
+      return { id:String(o.id), nick:clampNick(o.nick).slice(0,12) || "손님", av:o.av || pick(AVATARS), left:!!o.left };
+    }catch(e){ return null; }
+  }
+  function saveId(o){
+    try{ if (o) localStorage.setItem(ID_KEY, JSON.stringify(o)); else localStorage.removeItem(ID_KEY); }catch(e){}
+  }
+
+  /* ------------------------------------------------------------------ state */
+  var S = {
+    me: null,               // {id, nick, av}
+    players: {},            // id -> {id,nick,av,t,left}
+    round: 1,
+    draw: null,             // {round,id,nick,av,by,at,u}
+    seen: {},               // ntfy message id -> true
+    out: {},                // event uid published by me
+    drawing: false,
+    pendingResult: false
+  };
+
+  var lastAnnounce = 0;
+  function reannounce(){
+    var now = Date.now();
+    if (now - lastAnnounce < 15000) return;
+    if (activeList().length > 9) return;
+    lastAnnounce = now;
+    var me = S.me;
+    setTimeout(function(){
+      if (!joinedMe()) return;
+      send({ type:"join", id:me.id, nick:me.nick, av:me.av }, true);
+    }, 300 + Math.floor(Math.random()*900));
+  }
+
+  function activeList(){
+    var out = [], k;
+    for (k in S.players){ if (!S.players[k].left) out.push(S.players[k]); }
+    out.sort(function(a,b){ return (a.t||0) - (b.t||0); });
+    return out;
+  }
+  function joinedMe(){
+    return !!(S.me && S.players[S.me.id] && !S.players[S.me.id].left);
+  }
+
+  /* ---------------------------------------------------------------- publish */
+  function send(ev, silent){
+    ev.u = ev.u || uid();
+    ev.r = S.round;
+    ev.t = ev.t || Date.now();
+    S.out[ev.u] = 1;
+    apply(ev);
+    var body;
+    try { body = JSON.stringify(ev); } catch(e){ return; }
+    var go = function(attempt){
+      fetch(TOPIC_URL, { method:"POST", body:body, cache:"no-store",
+        headers:{ "Content-Type":"text/plain;charset=UTF-8" } })
+      .then(function(r){
+        if (r.ok){ setStatus("live"); return; }
+        if (r.status === 429){ if(!silent) toast("잠깐만요, 조금 느려지고 있어요"); return; }
+        throw new Error("HTTP " + r.status);
+      })
+      .catch(function(err){
+        if (attempt < 2){ setTimeout(function(){ go(attempt+1); }, 1200); }
+        else { if(!silent) toast("전송이 막혔어요. 연결을 확인해 주세요"); console.warn(err); }
+      });
+    };
+    go(0);
+  }
+
+  /* --------------------------------------------------------------- apply */
+  function apply(ev){
+    if (!ev || typeof ev.type !== "string") return;
+    var t = ev.t || Date.now();
+    if (ev.r && ev.r > S.round) S.round = ev.r;
+
+    if (ev.type === "join"){
+      if (!ev.id) return;
+      var known = !!S.players[ev.id];
+      var p = S.players[ev.id] || { id:ev.id, t:0 };
+      if (p.t && t < p.t) return;              // older event
+      p.nick = clampNick(ev.nick) || "손님";
+      p.av = ev.av || p.av || pick(AVATARS);
+      p.t = t; p.left = false;
+      S.players[ev.id] = p;
+      render();
+      // 누가 새로 들어오면, 내 정보를 한 번 다시 알려 내역이 오래된 경우에도 목록이 맞춰지게
+      if (!known && S.me && ev.id !== S.me.id && joinedMe()) reannounce();
+    } else if (ev.type === "leave"){
+      var q = S.players[ev.id];
+      if (q && t >= (q.t||0)){ q.left = true; q.t = t; }
+      render();
+    } else if (ev.type === "nick"){
+      var n = S.players[ev.id];
+      if (n && t >= (n.t||0)){ n.nick = clampNick(ev.nick) || n.nick; n.t = t; if (ev.av) n.av = ev.av; }
+      if (S.me && ev.id === S.me.id){ S.me.nick = clampNick(ev.nick) || S.me.nick; if(ev.av) S.me.av = ev.av; saveId(S.me); }
+      render();
+    } else if (ev.type === "reset"){
+      if (ev.r && ev.r < S.round) return;
+      if (ev.clear){ S.players = {}; }
+      S.draw = null;
+      hideOverlay();
+      S.drawing = false;
+      render();
+    } else if (ev.type === "draw"){
+      if (ev.r && ev.r < S.round) return;
+      if (S.draw && S.draw.round === S.round){
+        // already have a result for this round: keep the earliest one
+        var a = S.draw, b = ev;
+        var ak = (a.at||0) + "|" + (a.u||""), bk = (b.at||0) + "|" + (b.u||"");
+        if (bk >= ak) return;
+      }
+      S.draw = { round:S.round, id:ev.id, nick:clampNick(ev.nick)||"손님", av:ev.av||pick(AVATARS),
+                 by:ev.by||"", at:ev.at||t, u:ev.u||"" };
+      render();
+      showResult(S.draw);
+    }
+  }
+
+  /* ----------------------------------------------------------- connection */
+  var es = null, pollTimer = null, pollSince = "all", statusMode = "";
+  function setStatus(mode){
+    if (statusMode === mode) return;
+    statusMode = mode;
+    var el = $("status"), txt = $("statusTxt");
+    el.classList.toggle("off", mode === "wait");
+    el.classList.toggle("off2", mode === "slow");
+    txt.textContent = mode === "live" ? "실시간 연결됨" : (mode === "wait" ? "다시 연결 중…" : "느린 연결");
+  }
+  function handleRaw(raw){
+    var m;
+    try { m = JSON.parse(raw); } catch(e){ return; }
+    onMsg(m);
+  }
+  function onMsg(m){
+    if (!m || !m.message) return;
+    if (m.event && m.event !== "message") return;
+    if (m.id){ if (S.seen[m.id]) return; S.seen[m.id] = 1; }
+    var ev;
+    try { ev = JSON.parse(m.message); } catch(e){ return; }
+    if (!ev || typeof ev.type !== "string") return;
+    if (ev.u && S.out[ev.u]) return;      // my own echo
+    apply(ev);
+  }
+  function connect(){
+    if (es){ try{ es.close(); }catch(e){} es = null; }
+    if (!("EventSource" in window)){ startPoll(); return; }
+    try { es = new EventSource(SS_URL + "?since=all"); }
+    catch(e){ startPoll(); return; }
+    es.onopen = function(){ setStatus("live"); stopPoll(); };
+    es.onmessage = function(e){ handleRaw(e.data); };
+    es.onerror = function(){
+      setStatus("wait");
+      // EventSource retries by itself; if it stays dead, fall back to polling
+      setTimeout(function(){
+        if (!es || es.readyState === 2){ startPoll(); setTimeout(connect, 4000); }
+      }, 6000);
+    };
+  }
+  function startPoll(){
+    if (pollTimer) return;
+    var tick = function(){
+      fetch(JS_URL + "?poll=1&since=" + pollSince, { cache:"no-store" })
+        .then(function(r){ return r.ok ? r.text() : Promise.reject(r.status); })
+        .then(function(txt){
+          var maxT = 0;
+          txt.split("\n").forEach(function(line){
+            if (!line.trim()) return;
+            var m; try{ m = JSON.parse(line); }catch(e){ return; }
+            if (m.time && m.time > maxT) maxT = m.time;
+            onMsg(m);
+          });
+          if (maxT) pollSince = Math.max(1, maxT - 2);
+          if (statusMode !== "live") setStatus("slow");
+        })
+        .catch(function(){ setStatus("slow"); });
+    };
+    pollTimer = setInterval(tick, 8000);
+    tick();
+  }
+  function stopPoll(){ if (pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
+
+  /* ------------------------------------------------------------------ view */
+  function render(){
+    var list = activeList(), i;
+    $("count").textContent = list.length;
+
+    // join card avatar stack
+    var stack = $("joinStack");
+    if (list.length){
+      var html = "", shown = list.slice(0,4);
+      for (i=0;i<shown.length;i++) html += '<span class="av">' + shown[i].av + '</span>';
+      if (list.length > 4) html += '<span class="more">+' + (list.length-4) + '</span>';
+      html += '<span class="more">지금 ' + list.length + '명</span>';
+      stack.innerHTML = html; stack.hidden = false;
+    } else { stack.innerHTML = ""; stack.hidden = true; }
+
+    var mine = joinedMe();
+    $("joinCard").hidden = mine;
+    $("playCard").hidden = !mine;
+
+    if (mine){
+      var ul = $("players"), out = "";
+      if (!list.length){
+        out = '<li class="empty"><span class="big">🫧</span>아직 아무도 없어요<br>링크를 단톡방에 공유해 보세요</li>';
+      } else {
+        for (i=0;i<list.length;i++){
+          var p = list[i];
+          out += '<li class="player' + (p.id === S.me.id ? ' me' : '') + '">' +
+                 '<span class="av">' + p.av + '</span>' +
+                 '<span class="nm">' + esc(p.nick) + '</span>' +
+                 (p.id === S.me.id ? '<span class="chip">나</span>' : '') +
+                 '</li>';
+        }
+      }
+      ul.innerHTML = out;
+
+      var hasDraw = !!(S.draw && S.draw.round === S.round);
+      $("strip").hidden = !hasDraw;
+      if (hasDraw){
+        $("stripAv").textContent = S.draw.av;
+        $("stripName").textContent = S.draw.nick + "님";
+      }
+      var drawBtn = $("drawBtn");
+      drawBtn.hidden = hasDraw;
+      drawBtn.disabled = S.drawing || list.length === 0;
+      $("turnout").textContent = hasDraw ? "한 판 더 하려면 아래 버튼을 눌러요"
+        : (list.length < 2 ? "2명 이상 모이면 더 재밌어요" : list.length + "명 중 한 명이 찬조!");
+      // "한 판 더" primary when result exists
+      if (hasDraw){
+        if (!document.getElementById("againCard")){
+          var b = document.createElement("button");
+          b.id = "againCard"; b.className = "btn primary"; b.textContent = "한 판 더";
+          b.style.marginTop = "10px";
+          b.addEventListener("click", function(){ newRound(false); });
+          $("drawwrap").insertBefore(b, $("turnout"));
+        }
+        document.getElementById("againCard").hidden = false;
+        document.getElementById("againCard").disabled = false;
+      } else {
+        var ag = document.getElementById("againCard");
+        if (ag) ag.hidden = true;
+      }
+    }
+    $("roomCode").textContent = room;
+  }
+
+  /* --------------------------------------------------------------- actions */
+  function joinRoom(){
+    var nick = clampNick($("nick").value);
+    if (!nick){ $("nick").focus(); toast("닉네임을 적어 주세요"); return; }
+    var av = $("avPick").textContent || pick(AVATARS);
+    if (!S.me){ S.me = { id: uid(), nick: nick, av: av }; }
+    S.me.nick = nick; S.me.av = av;
+    saveId(S.me);
+    send({ type:"join", id:S.me.id, nick:nick, av:av });
+    $("nick").blur();
+    blip(520);
+  }
+  function leaveRoom(){
+    if (!S.me) return;
+    send({ type:"leave", id:S.me.id });
+    saveId({ id:S.me.id, nick:S.me.nick, av:S.me.av, left:true });
+    S.drawing = false;
+    render();
+    toast("나갔어요. 다시 들어오려면 참여하기를 눌러 주세요");
+  }
+  function editNick(){
+    if (!S.me) return;
+    var v = window.prompt("새 닉네임 (최대 12자)", S.me.nick);
+    if (v === null) return;
+    var nick = clampNick(v);
+    if (!nick){ toast("닉네임이 비어 있어요"); return; }
+    var av = Math.random() < 0.5 ? pick(AVATARS) : S.me.av;
+    S.me.nick = nick; S.me.av = av; saveId(S.me);
+    $("avPick").textContent = av;
+    send({ type:"nick", id:S.me.id, nick:nick, av:av });
+  }
+  function doDraw(){
+    if (S.drawing) return;
+    var list = activeList();
+    if (!list.length){ toast("참여자가 없어요"); return; }
+    if (S.draw && S.draw.round === S.round) return;
+    var w = pick(list);
+    S.drawing = true;
+    render();
+    blip(660);
+    send({ type:"draw", round:S.round, id:w.id, nick:w.nick, av:w.av,
+           by:(S.me ? S.me.nick : ""), at:Date.now() });
+  }
+  function newRound(clear){
+    hideOverlay();
+    S.drawing = false;
+    send({ type:"reset", round:S.round + 1, clear:!!clear });
+    if (clear){
+      S.me = S.me ? { id:S.me.id, nick:S.me.nick, av:S.me.av } : null;
+      saveId(null);
+      render();
+      toast("방을 새로 열었어요. 다시 참여해 주세요");
+    } else {
+      toast("새 판이에요!");
+    }
+  }
+
+  /* ---------------------------------------------------------------- result */
+  var spinTimer = null, spinTO = null;
+  function showResult(d){
+    var late = (Date.now() - (d.at || 0)) > 5000;
+    var ov = $("overlay");
+    ov.hidden = false;
+    $("spinStage").hidden = false;
+    $("resultStage").hidden = true;
+    $("rMe").hidden = true;
+
+    var list = activeList();
+    if (d.id && !S.players[d.id]) list = [{ id:d.id, nick:d.nick, av:d.av }];
+    var ring = list.length ? list : [{ id:d.id, nick:d.nick, av:d.av }];
+
+    if (late){
+      revealNow(d);
+      return;
+    }
+    var i = 0;
+    $("spinAv").textContent = ring[0].av;
+    $("spinNm").textContent = ring[0].nick;
+    spinTimer = setInterval(function(){
+      i++; var p = ring[i % ring.length];
+      $("spinAv").textContent = p.av;
+      $("spinNm").textContent = p.nick;
+    }, 85);
+    var dur = 1600 + Math.min(900, Math.floor(Math.random()*500));
+    spinTO = setTimeout(function(){ revealNow(d); }, dur);
+  }
+  function revealNow(d){
+    if (spinTimer){ clearInterval(spinTimer); spinTimer = null; }
+    if (spinTO){ clearTimeout(spinTO); spinTO = null; }
+    $("spinStage").hidden = true;
+    $("resultStage").hidden = false;
+    $("rAv").textContent = d.av || "🎉";
+    $("rNm").textContent = d.nick + "";
+    $("rMe").hidden = !(S.me && d.id === S.me.id);
+    confetti();
+    var chose = !!(S.me && d.id === S.me.id);
+    if (chose){ vibrate([30,70,30,70,90]); blip(880); setTimeout(function(){ blip(1180); }, 140); }
+    else { vibrate([25,50,25]); blip(740); }
+    S.drawing = false;
+    render();
+  }
+  function hideOverlay(){
+    $("overlay").hidden = true;
+    $("confetti").hidden = true;
+    $("confetti").innerHTML = "";
+    if (spinTimer){ clearInterval(spinTimer); spinTimer = null; }
+    if (spinTO){ clearTimeout(spinTO); spinTO = null; }
+  }
+
+  var AC = null;
+  function blip(freq){
+    try{
+      if (!AC){ var C = window.AudioContext || window.webkitAudioContext; if (!C) return; AC = new C(); }
+      if (AC.state === "suspended") AC.resume();
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, AC.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.08, AC.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 0.28);
+      o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + 0.3);
+    }catch(e){}
+  }
+  function vibrate(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+
+  function confetti(){
+    var box = $("confetti"), colors = ["#FF8E6B","#F2654A","#FFC861","#7DC9A6","#F58BA0","#A88BE0","#FFD9A8"];
+    if (!box) return;
+    box.hidden = false; box.innerHTML = "";
+    var n = 54, i, s = "";
+    for (i=0;i<n;i++){
+      var left = Math.random()*100, delay = Math.random()*0.5, dur = 1.9 + Math.random()*1.5;
+      var c = colors[i % colors.length], w = 6 + Math.random()*6, h = 9 + Math.random()*9;
+      var rot = Math.floor(Math.random()*360);
+      s += '<i style="left:' + left.toFixed(2) + '%;background:' + c + ';width:' + w.toFixed(1) +
+           'px;height:' + h.toFixed(1) + 'px;animation-duration:' + dur.toFixed(2) +
+           's;animation-delay:' + delay.toFixed(2) + 's;transform:rotate(' + rot + 'deg)"></i>';
+    }
+    box.innerHTML = s;
+    setTimeout(function(){ if ($("overlay").hidden){ box.hidden = true; box.innerHTML = ""; } }, 4200);
+  }
+
+  /* ---------------------------------------------------------------- sharing */
+  function shareRoom(){
+    var url = roomURL();
+    var text = "천존 · 오늘의 찬조\n오늘의 찬조 정하러 와요 👇";
+    if (navigator.share){
+      navigator.share({ title:"천존 · 오늘의 찬조", text:text, url:url })
+        .catch(function(err){
+          if (err && err.name === "AbortError") return;
+          copyText(url, "방 링크를 복사했어요. 붙여넣기만 하면 돼요");
+        });
+      return;
+    }
+    copyText(url, "방 링크를 복사했어요. 붙여넣기만 하면 돼요");
+  }
+  function shareResult(){
+    var d = S.draw;
+    if (!d) return;
+    var lines = [
+      "천존 · 오늘의 찬조",
+      "🎉 오늘의 찬조는 「" + d.nick + "」님!",
+      "",
+      "👉 " + roomURL()
+    ];
+    copyText(lines.join("\n"), "결과를 복사했어요");
+  }
+
+  /* ------------------------------------------------------------------ wires */
+  function boot(){
+    $("nick").value = "";
+    $("avPick").textContent = pick(AVATARS);
+
+    var saved = loadId();
+    if (saved){
+      S.me = { id:saved.id, nick:saved.nick, av:saved.av };
+      $("nick").value = saved.nick;
+      $("avPick").textContent = saved.av;
+      if (!saved.left){
+        send({ type:"join", id:saved.id, nick:saved.nick, av:saved.av }, true);
+      }
+    }
+    if (fresh) toast("새 방이 열렸어요. 링크를 단톡방에 공유하세요!");
+
+    connect();
+    render();
+
+    $("joinBtn").addEventListener("click", joinRoom);
+    $("nick").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); joinRoom(); } });
+    $("nick").addEventListener("input", function(){
+      var v = $("nick").value;
+      if (v.length > 12) $("nick").value = v.slice(0,12);
+    });
+    $("avPick").addEventListener("click", function(){
+      var cur = $("avPick").textContent, next = cur;
+      var guard = 0;
+      while (next === cur && guard++ < 20) next = pick(AVATARS);
+      $("avPick").textContent = next;
+      blip(600);
+      if (S.me && joinedMe()){ S.me.av = next; saveId(S.me); send({ type:"nick", id:S.me.id, nick:S.me.nick, av:next }); }
+    });
+    $("editBtn").addEventListener("click", editNick);
+    $("leaveBtn").addEventListener("click", leaveRoom);
+    $("drawBtn").addEventListener("click", doDraw);
+    $("shareBtn").addEventListener("click", shareRoom);
+    $("shareTop").addEventListener("click", shareRoom);
+    $("stripOpen").addEventListener("click", function(){ if (S.draw) showResult(S.draw); });
+    $("closeBtn").addEventListener("click", hideOverlay);
+    $("copyResult").addEventListener("click", shareResult);
+    $("againBtn").addEventListener("click", function(){ newRound(false); });
+    $("clearBtn").addEventListener("click", function(){
+      if (window.confirm("참여자를 모두 지우고 새로 시작할까요?\n모두가 다시 참여해야 해요.")) newRound(true);
+    });
+    $("overlay").addEventListener("click", function(e){ if (e.target === $("overlay")) hideOverlay(); });
+
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState === "visible"){
+        if (!es || es.readyState !== 1) connect();
+      }
+    });
+    window.addEventListener("online", function(){ connect(); });
+    window.addEventListener("pagehide", function(){ /* keep membership */ });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
