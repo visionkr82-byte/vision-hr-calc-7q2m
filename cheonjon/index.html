@@ -744,18 +744,24 @@
   }
 
   /* ---------------------------------------------------------------- sharing */
+  var COPY_MSG = "링크를 복사했어요. 단톡방에 붙여넣기 하세요";
   function shareRoom(){
     var url = roomURL();
     var text = "천존 · 오늘의 찬조\n오늘의 찬조 정하러 와요 👇";
+    var fallback = function(){ copyText(url, COPY_MSG); };
     if (navigator.share){
-      navigator.share({ title:"천존 · 오늘의 찬조", text:text, url:url })
-        .catch(function(err){
-          if (err && err.name === "AbortError") return;
-          copyText(url, "방 링크를 복사했어요. 붙여넣기만 하면 돼요");
-        });
-      return;
+      try{
+        var p = navigator.share({ title:"천존 · 오늘의 찬조", text:text, url:url });
+        if (p && p.catch){
+          p.catch(function(err){
+            if (err && err.name === "AbortError") return;
+            fallback();
+          });
+        }
+        return;
+      }catch(e){ /* 공유 시트를 못 열면 복사로 */ }
     }
-    copyText(url, "방 링크를 복사했어요. 붙여넣기만 하면 돼요");
+    fallback();
   }
   function shareResult(){
     var d = S.draw;
