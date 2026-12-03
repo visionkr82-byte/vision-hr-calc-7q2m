@@ -40,6 +40,10 @@
   .b3{width:240px;height:240px;background:#FBE0E6;bottom:-90px;left:-60px}
   .wrap{position:relative; z-index:1; width:100%; max-width:480px; margin:0 auto;
     padding:calc(14px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));}
+  @media (min-width:820px) and (min-height:720px){
+    body{display:flex; flex-direction:column; justify-content:center}
+    .wrap{padding-top:24px; padding-bottom:24px}
+  }
   /* ---------- top ---------- */
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.78);
@@ -76,7 +80,7 @@
   .label{margin:0;font-size:13px;font-weight:800;color:var(--brown-3);letter-spacing:-.01em}
   .label b{color:var(--coral);font-size:15px}
   /* join */
-  .stack{display:flex;align-items:center;justify-content:center;gap:-8px;margin-bottom:4px;min-height:0}
+  .stack{display:flex;align-items:center;justify-content:center;margin-bottom:4px;min-height:0}
   .stack-wrap{display:flex;justify-content:center;margin:2px 0 12px}
   .stack .av{width:30px;height:30px;border-radius:50%;background:#FFF0E2;border:2px solid #fff;
     display:grid;place-items:center;font-size:15px;margin-left:-9px;box-shadow:0 2px 6px rgba(176,116,74,.14)}
@@ -630,8 +634,15 @@
     S.drawing = true;
     render();
     blip(660);
+    var myRound = S.round;
     send({ type:"draw", round:S.round, id:w.id, nick:w.nick, av:w.av,
            by:(S.me ? S.me.nick : ""), at:Date.now() });
+    // 결과가 안 오면 버튼이 잠긴 채로 남지 않게
+    setTimeout(function(){
+      if (S.drawing && S.round === myRound && !(S.draw && S.draw.round === myRound)){
+        S.drawing = false; render(); toast("결과를 못 받았어요. 다시 눌러 주세요");
+      }
+    }, 9000);
   }
   function newRound(clear){
     hideOverlay();
