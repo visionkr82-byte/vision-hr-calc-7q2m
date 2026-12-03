@@ -749,7 +749,10 @@
     var url = roomURL();
     var text = "천존 · 오늘의 찬조\n오늘의 찬조 정하러 와요 👇";
     var fallback = function(){ copyText(url, COPY_MSG); };
-    if (navigator.share){
+    // 공유 시트는 폰에서만. PC에서는 복사가 더 편하다.
+    var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+                 (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (mobile && navigator.share){
       try{
         var p = navigator.share({ title:"천존 · 오늘의 찬조", text:text, url:url });
         if (p && p.catch){
