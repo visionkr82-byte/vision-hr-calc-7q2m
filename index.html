@@ -441,7 +441,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
           <li>중도 종료 시 전월/월간 달성수당은 미지급이고, <b>기본활동비만 일할 계산</b>합니다.</li>
           <li>일할 단가 = <b>35,127원</b> (기본활동비 ÷ 30일, 원 단위 반올림)</li>
           <li>활동일수 = 교육 참여일(첫 교육 참여)~활동 종료일 사이 <b>평일(월~금)</b> − 법정공휴일. 양 끝 날짜를 모두 포함해 셉니다(<b>화~금 = 4일</b>, 같은 날 = 1일). 교육 참여일이 월요일이면 그 월요일은 빼고 <b>화요일부터</b> 셉니다.</li>
-          <li><b>미활동</b>은 일수 단위: 입력한 미활동 일수 그대로 미산정 (1일 = 35,127원). 지연 시작·조기 종료로 미활동일이 늘어나지 않습니다. 기간을 바꾸면 미활동 일수는 0일로 돌아가고, 직접 입력한 값은 그대로 유지됩니다.</li>
+          <li><b>미활동</b>은 일수 단위: 입력한 미활동 일수 그대로 미산정 (1일 = 35,127원). 지연 시작·조기 종료로 미활동일이 늘어나지 않습니다. 기간(교육 참여일·활동 종료일)을 바꾸면 미활동 일수는 0일로 돌아갑니다.</li>
           <li><b>지연 시작·조기 종료</b>는 시간 단위: (지연 시작 시간 + 조기 종료 시간) × <b>5,405원</b> (0.5시간 단위 입력)</li>
           <li>활동비 정산액 = 인정 활동일수 × 35,127원 − 지연·조기 종료 차감액 (0원 미만은 0원)</li>
           <li><b>계약 영업수수료</b> = 264만 원 계약 건수 × 150,000원 + 198만 원 계약 건수 × 100,000원 + 기타 영업수수료</li>
@@ -653,9 +653,8 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
   var ratioSel = 100;      /* 100/50/30 빠른 비율 (null이면 직접 입력한 값 그대로) */
   var lastEdited = 'back'; /* 판매금액이 바뀔 때 기준이 되는 칸: 'back' | 'keep' */
   var activeTab = 'salary';
-  /* 미활동 일수: 사용자가 직접 입력했는지 여부. 손대지 않은 예시값이 기간 변경 뒤에도 남아
-     하루가 깎여 보이던 문제를 막기 위해, 기간이 바뀌면 미활동 일수를 0일로 맞춘다. */
-  var absentManual = false;
+  /* 기간이 바뀌면 미활동 일수를 0일로 맞춘다. 예시·이전 기간의 미활동 일수가 남아
+     기간 일수보다 하루 적게 계산되는 착오를 막기 위해서다. */
   var lastPeriodKey = null;
 
   function setTab(tab, scroll){
@@ -1122,7 +1121,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     $('iEtc').value = '0';
   }
 
-  /* 기간(교육 참여일~활동 종료일)이 바뀌면, 사용자가 직접 넣지 않은 미활동 일수를 0일로 맞춘다 */
+  /* 기간(교육 참여일~활동 종료일)이 바뀌면 미활동 일수를 0일로 맞춘다(기간에 딸린 값이므로) */
   function periodKey(){
     return ($('sStart').value || '') + '|' + ($('sEnd').value || '');
   }
@@ -1131,7 +1130,6 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     if (lastPeriodKey === null){ lastPeriodKey = key; return; }
     if (key === lastPeriodKey) return;
     lastPeriodKey = key;
-    if (absentManual) return;
     if (clampInt($('sAbsent').value, 0, 31) !== 0){
       $('sAbsent').value = 0;
       toast('기간이 바뀌어 미활동 일수를 0일로 맞췄습니다.');
@@ -1167,8 +1165,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       iCnt264: $('iCnt264').value, iCnt198: $('iCnt198').value, iEtc: $('iEtc').value,
       pName: $('pName').value, payType: payType, pProduct: $('pProduct').value,
       pIncentive: $('pIncentive').value, pKeep: $('pKeep').value, pBack: $('pBack').value,
-      incentiveState: incentiveState, ratioSel: ratioSel, lastEdited: lastEdited, tab: activeTab,
-      absentManual: absentManual
+      incentiveState: incentiveState, ratioSel: ratioSel, lastEdited: lastEdited, tab: activeTab
     })); } catch(e){}
   }
 
@@ -1187,7 +1184,6 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     if (s.sLate !== undefined) $('sLate').value = hStr(clampHours(s.sLate));
     if (s.sEarly !== undefined) $('sEarly').value = hStr(clampHours(s.sEarly));
     if (s.sAbsent !== undefined) $('sAbsent').value = s.sAbsent;
-    absentManual = !!s.absentManual;
     if (s.iCnt264 !== undefined) $('iCnt264').value = s.iCnt264;
     if (s.iCnt198 !== undefined) $('iCnt198').value = s.iCnt198;
     if (s.iEtc !== undefined) $('iEtc').value = s.iEtc;
@@ -1245,7 +1241,6 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
           el.value = clampInt((parseInt(el.value,10) || 0) + delta, 0, 99);
         } else {
           el.value = clampInt((parseInt(el.value,10) || 0) + delta, 0, 31);
-          if (parts[0] === 'sAbsent') absentManual = true;  /* 직접 조절한 값은 기간 변경 뒤에도 유지 */
         }
         refresh();
       });
@@ -1258,15 +1253,10 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       $(id).addEventListener('change', refresh);
     });
 
-    /* 기간을 바꾸면 미활동 일수(손대지 않은 값)를 0일로 맞춘다 */
+    /* 기간을 바꾸면 미활동 일수를 0일로 맞춘다 */
     ['sStart','sEnd'].forEach(function(id){
       $(id).addEventListener('input', refresh);
-      $(id).addEventListener('change', function(){ syncAbsentToPeriod(); refresh(); });
-    });
-
-    /* 미활동 일수를 직접 건드리면 그 값은 기간이 바뀌어도 유지한다 */
-    ['input','change'].forEach(function(t){
-      $('sAbsent').addEventListener(t, function(){ absentManual = true; });
+      $(id).addEventListener('change', refresh);
     });
 
     $('sMonth').addEventListener('change', function(){ syncMonthStart(); refresh(); });

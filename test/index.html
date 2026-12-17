@@ -165,18 +165,18 @@
     eq(c7, '인정 활동일수', txt('rDays'), '3일');
 
     /* 8. 미활동 잔존값 자동 초기화 / 직접 입력값 유지 */
-    var c8 = addCase('8. 손대지 않은 미활동 1일은 기간이 바뀌면 0일로, 직접 넣은 값은 유지');
+    var c8 = addCase('8. 미활동 일수는 기간을 바꾸면 0일로 돌아감');
     reset();
-    $('sAbsent').value = '1';                       /* 예전 기본값이 남은 상황 (사용자 입력 아님) */
+    $('sAbsent').value = '1';
     setPeriod('2026-12-01', '2026-12-04');
     eq(c8, '기간 변경 후 미활동', $('sAbsent').value, '0');
     eq(c8, '화~금 인정 활동일수', txt('rDays'), '4일');
     $('sAbsent').value = '2';
-    $('sAbsent').dispatchEvent(new win.Event('input', {bubbles: true}));
     $('sAbsent').dispatchEvent(new win.Event('change', {bubbles: true}));
+    eq(c8, '미활동 2일 반영', txt('rDays'), '2일');
     setPeriod('2026-12-08', '2026-12-11');
-    eq(c8, '직접 입력한 미활동 유지', $('sAbsent').value, '2');
-    eq(c8, '직접 입력 시 인정 활동일수', txt('rDays'), '2일');
+    eq(c8, '기간을 또 바꾸면 미활동 초기화', $('sAbsent').value, '0');
+    eq(c8, '다시 화~금 인정 활동일수', txt('rDays'), '4일');
 
     /* 9. 잘못된 기간 */
     var c9 = addCase('9. 종료일이 교육 참여일보다 빠른 경우');
