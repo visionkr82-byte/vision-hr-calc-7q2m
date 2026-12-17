@@ -237,7 +237,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
         </div>
         <div class="grid2">
           <div class="field">
-            <label for="sStart">활동 시작일</label>
+            <label for="sStart">교육 참여일 (첫 교육 참여)</label>
             <input id="sStart" type="date">
           </div>
           <div class="field">
@@ -290,10 +290,10 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
           <label class="switch">
             <input type="checkbox" id="sMonday" checked>
             <span class="track"></span>
-            <span>시작일이 월요일이면 그 월요일 제외</span>
+            <span>교육 참여일이 월요일이면 그 월요일 제외</span>
           </label>
         </div>
-        <p class="hint small" id="mondayHint">시작일 월요일 제외 → 화요일부터 산정</p>
+        <p class="hint small" id="mondayHint">교육 참여일 월요일 제외 → 화요일부터 산정</p>
         <div class="switchRow">
           <label class="switch">
             <input type="checkbox" id="sManualOn">
@@ -339,6 +339,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
         <div class="result-amount" id="sNet">0<span>원</span></div>
         <div class="result-sub" id="sFormula"></div>
         <dl class="rows">
+          <div><dt>선택 기간 일수</dt><dd id="rPeriod">-</dd></div>
           <div><dt>기간 내 활동 가능 평일</dt><dd id="rWeekdays">-</dd></div>
           <div><dt>미활동 차감</dt><dd id="rAbsent">-</dd></div>
           <div><dt>인정 활동일수</dt><dd id="rDays">-</dd></div>
@@ -439,8 +440,8 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
           <li>정상 활동 시 지급 구조 = 기본활동비 1,053,800원 + 전월/월간 달성수당 1,046,200원 (합계 2,100,000원)</li>
           <li>중도 종료 시 전월/월간 달성수당은 미지급이고, <b>기본활동비만 일할 계산</b>합니다.</li>
           <li>일할 단가 = <b>35,127원</b> (기본활동비 ÷ 30일, 원 단위 반올림)</li>
-          <li>활동일수 = 활동 시작일~활동 종료일 사이 <b>평일(월~금)</b> − 법정공휴일. 시작일이 월요일이면 그 월요일은 빼고 <b>화요일부터</b> 셉니다.</li>
-          <li><b>미활동</b>은 일수 단위: 입력한 미활동 일수 그대로 미산정 (1일 = 35,127원). 지연 시작·조기 종료로 미활동일이 늘어나지 않습니다.</li>
+          <li>활동일수 = 교육 참여일(첫 교육 참여)~활동 종료일 사이 <b>평일(월~금)</b> − 법정공휴일. 양 끝 날짜를 모두 포함해 셉니다(<b>화~금 = 4일</b>, 같은 날 = 1일). 교육 참여일이 월요일이면 그 월요일은 빼고 <b>화요일부터</b> 셉니다.</li>
+          <li><b>미활동</b>은 일수 단위: 입력한 미활동 일수 그대로 미산정 (1일 = 35,127원). 지연 시작·조기 종료로 미활동일이 늘어나지 않습니다. 기간을 바꾸면 미활동 일수는 0일로 돌아가고, 직접 입력한 값은 그대로 유지됩니다.</li>
           <li><b>지연 시작·조기 종료</b>는 시간 단위: (지연 시작 시간 + 조기 종료 시간) × <b>5,405원</b> (0.5시간 단위 입력)</li>
           <li>활동비 정산액 = 인정 활동일수 × 35,127원 − 지연·조기 종료 차감액 (0원 미만은 0원)</li>
           <li><b>계약 영업수수료</b> = 264만 원 계약 건수 × 150,000원 + 198만 원 계약 건수 × 100,000원 + 기타 영업수수료</li>
@@ -488,7 +489,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
   var FEE_198 = 100000;      /* 198만 원 계약 1건당 영업수수료 */
 
   /* 시작일 월요일 처리 방식
-     'entry'  : 시작일이 월요일이면 그 첫 월요일만 제외하고 화요일부터 산정 (현재 확정 규칙)
+     'entry'  : 교육 참여일(첫 교육 참여)이 월요일이면 그 첫 월요일만 제외하고 화요일부터 산정 (현재 확정 규칙)
      'weekly' : 매주 월요일을 모두 제외 (이 값만 바꾸면 됨) */
   var MONDAY_MODE = 'entry';
 
@@ -551,6 +552,18 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
   }
   function dayOnly(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function koreanDate(d){ return d.getFullYear() + '. ' + (d.getMonth()+1) + '. ' + d.getDate() + '.'; }
+  var WD_KO = ['일','월','화','수','목','금','토'];
+  /* 선택 기간 일수: 교육 참여일·활동 종료일 양끝을 모두 포함한다 (화~금 = 4일, 같은 날 = 1일) */
+  function periodDays(start, end){ return Math.round((dayOnly(end) - dayOnly(start)) / 86400000) + 1; }
+  function weekdayChain(start, end, max){
+    var out = [], d = dayOnly(start), last = dayOnly(end), n = 0;
+    while (d <= last){
+      out.push(WD_KO[d.getDay()]);
+      if (++n >= max) break;
+      d.setDate(d.getDate() + 1);
+    }
+    return out.join('·');
+  }
   function clampInt(v, min, max){
     v = parseInt(v,10);
     if (isNaN(v)) v = 0;
@@ -618,14 +631,14 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     return list;
   }
 
-  /* 시작일 기준으로 제외할 월요일 목록 (시작일 자체가 월요일인지로 판단) */
+  /* 교육 참여일 기준으로 제외할 월요일 목록 (교육 참여일 자체가 월요일인지로 판단) */
   function excludedMondays(weekdays, start){
     var out = [];
     if (!weekdays.length) return out;
     if (MONDAY_MODE === 'weekly'){
       return weekdays.filter(function(d){ return d.getDay() === 1; });
     }
-    /* entry: 시작일이 월요일이면 그 시작일 한 번만 제외 → 화요일부터 산정 */
+    /* entry: 교육 참여일이 월요일이면 그날 한 번만 제외 → 화요일부터 산정 */
     if (start && start.getDay() === 1){
       var key = iso(start);
       weekdays.forEach(function(d){ if (iso(d) === key) out.push(d); });
@@ -640,6 +653,10 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
   var ratioSel = 100;      /* 100/50/30 빠른 비율 (null이면 직접 입력한 값 그대로) */
   var lastEdited = 'back'; /* 판매금액이 바뀔 때 기준이 되는 칸: 'back' | 'keep' */
   var activeTab = 'salary';
+  /* 미활동 일수: 사용자가 직접 입력했는지 여부. 손대지 않은 예시값이 기간 변경 뒤에도 남아
+     하루가 깎여 보이던 문제를 막기 위해, 기간이 바뀌면 미활동 일수를 0일로 맞춘다. */
+  var absentManual = false;
+  var lastPeriodKey = null;
 
   function setTab(tab, scroll){
     activeTab = tab;
@@ -667,14 +684,16 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     var invalid = false;
     var rangeMsg = '';
     if (start && end){
-      if (end < start){ invalid = true; rangeMsg = '활동 종료일이 활동 시작일보다 빠릅니다. 날짜를 다시 확인해 주세요.'; }
-      else if ((dayOnly(end) - dayOnly(start)) / 86400000 > 366){
+      if (end < start){ invalid = true; rangeMsg = '활동 종료일이 교육 참여일보다 빠릅니다. 날짜를 다시 확인해 주세요.'; }
+      else if (periodDays(start, end) > 367){
         invalid = true; rangeMsg = '계산 기간이 1년을 넘습니다. 날짜를 다시 확인해 주세요.';
       }
       else { weekdays = weekdaysInRange(start, end); }
     } else {
       invalid = true;
     }
+    /* 양끝을 모두 포함한 기간 일수 (화~금 = 4일, 같은 날 = 1일) */
+    var pDays = (start && end && !invalid) ? periodDays(start, end) : 0;
 
     var mondayOn = $('sMonday').checked;
     var holidaysHit = [];
@@ -720,9 +739,10 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     $('sNet').innerHTML = fmt(net) + '<span>원</span>';
 
     var formulaParts = [];
+    if (pDays) formulaParts.push('기간 ' + pDays + '일');
     formulaParts.push('활동 가능 평일 ' + (manualOn ? baseDays : weekdays.length) + '일');
     if (!manualOn && excludeHoliday && holidaysHit.length) formulaParts.push('공휴일 ' + holidaysHit.length + '일 제외');
-    if (!manualOn && mondayHit.length) formulaParts.push('시작일 월요일 제외');
+    if (!manualOn && mondayHit.length) formulaParts.push('교육 참여일 월요일 제외');
     if (absent) formulaParts.push('미활동 ' + absent + '일');
     if (lateDeduct){
       var attParts = [];
@@ -732,12 +752,13 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     }
     if (feeTotal) formulaParts.push('영업수수료 +' + won(feeTotal));
     $('sFormula').textContent = invalid
-      ? '활동 시작일과 활동 종료일을 확인해 주세요.'
-      : formulaParts.join(' · ') + ' → ' + recognized + '일 × ' + won(DAILY_RATE) + (lateDeduct ? ' − ' + won(lateDeduct) : '') + (feeTotal ? ' + 영업수수료 ' + won(feeTotal) : '');
+      ? '교육 참여일과 활동 종료일을 확인해 주세요.'
+      : formulaParts.join(' · ') + ' → 인정 ' + recognized + '일 × ' + won(DAILY_RATE) + (lateDeduct ? ' − ' + won(lateDeduct) : '') + (feeTotal ? ' + 영업수수료 ' + won(feeTotal) : '');
 
     var weekNote = [];
     if (excludeHoliday && holidaysHit.length) weekNote.push('공휴일 ' + holidaysHit.length + '일');
     if (mondayOn && mondayHit.length) weekNote.push('월요일 ' + mondayHit.length + '일');
+    $('rPeriod').textContent = pDays ? (pDays + '일 (양끝 포함)') : '—';
     $('rWeekdays').textContent = baseDays + '일' +
       (manualOn ? ' (직접 입력)' : (weekNote.length ? ' (' + weekNote.join(' · ') + ' 제외)' : ''));
     $('rAbsent').textContent = absent ? (absent + '일 · −' + won(absent * DAILY_RATE)) : '없음';
@@ -756,20 +777,22 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
 
     /* 기간 힌트 */
     if (!start || !end){
-      $('periodHint').textContent = '활동 시작일과 활동 종료일을 지정하면 활동 가능 평일 수가 자동 계산됩니다.';
+      $('periodHint').textContent = '교육 참여일(첫 교육 참여)과 활동 종료일을 지정하면 활동 가능 평일 수가 자동 계산됩니다.';
       $('periodHint').classList.remove('warn');
     } else if (invalid){
-      $('periodHint').textContent = rangeMsg || '활동 시작일과 활동 종료일을 확인해 주세요.';
+      $('periodHint').textContent = rangeMsg || '교육 참여일과 활동 종료일을 확인해 주세요.';
       $('periodHint').classList.add('warn');
     } else {
-      var msg = koreanDate(start) + ' ~ ' + koreanDate(end) + ' · 활동 가능 평일 ' + weekdays.length + '일';
+      var msg = koreanDate(start) + '(' + WD_KO[start.getDay()] + ') ~ ' + koreanDate(end) + '(' + WD_KO[end.getDay()] + ') · 기간 ' + pDays + '일';
+      msg += pDays <= 7 ? '(' + weekdayChain(start, end, 7) + ', 양끝 포함)' : '(양끝 포함)';
+      msg += ' · 활동 가능 평일 ' + weekdays.length + '일';
       if (excludeHoliday && holidaysHit.length){
         msg += ' · 공휴일 ' + holidaysHit.map(function(h){
           var p = h.date.split('-'); return (+p[1]) + '/' + (+p[2]) + ' ' + h.name;
         }).join(', ');
       }
       if (mondayHit.length){
-        msg += ' · 시작일 월요일(' + (+mondayHit[0].split('-')[1]) + '/' + (+mondayHit[0].split('-')[2]) + ') 제외 → 화요일부터';
+        msg += ' · 교육 참여일 월요일(' + (+mondayHit[0].split('-')[1]) + '/' + (+mondayHit[0].split('-')[2]) + ') 제외 → 화요일부터';
       }
       $('periodHint').textContent = msg;
       $('periodHint').classList.remove('warn');
@@ -779,10 +802,10 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     var mHint = $('mondayHint');
     var mondayLabel = mondayHit.length ? ((+mondayHit[0].split('-')[1]) + '/' + (+mondayHit[0].split('-')[2])) : '';
     if (mHint){
-      if (!mondayOn){ mHint.textContent = '시작일이 월요일이어도 그날을 포함해 계산합니다.'; }
+      if (!mondayOn){ mHint.textContent = '교육 참여일이 월요일이어도 그날을 포함해 계산합니다.'; }
       else if (manualOn){ mHint.textContent = '일수 직접 입력 중에는 월요일 제외가 자동 적용되지 않습니다.'; }
-      else if (mondayHit.length){ mHint.textContent = '시작일 월요일(' + mondayLabel + ') 제외 → 화요일부터 산정했습니다.'; }
-      else { mHint.textContent = '시작일 월요일 제외 → 화요일부터 산정'; }
+      else if (mondayHit.length){ mHint.textContent = '교육 참여일 월요일(' + mondayLabel + ') 제외 → 화요일부터 산정했습니다.'; }
+      else { mHint.textContent = '교육 참여일 월요일 제외 → 화요일부터 산정'; }
     }
 
     return {
@@ -790,7 +813,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       name: ($('sName').value || '').trim() || '(이름 없음)',
       start: start ? iso(start) : '',
       end: end ? iso(end) : '',
-      baseDays: baseDays, absent: absent, mondayHit: mondayHit,
+      baseDays: baseDays, absent: absent, mondayHit: mondayHit, periodDays: pDays,
       lateH: lateH, earlyH: earlyH, totalHours: totalHours,
       recognized: recognized, basePay: basePay, lateDeduct: lateDeduct,
       activityPay: activityPay,
@@ -814,7 +837,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     lines.push('[비전 중도 종료 정산 (기본활동비)]');
     lines.push('대상자: ' + r.name);
     var period = r.start && r.end ? (r.start + ' ~ ' + r.end) : '(기간 미지정)';
-    lines.push('기간: ' + period + ' / 활동 가능 평일 ' + r.baseDays + '일' + (r.manualOn ? ' (직접 입력)' : '') + (r.mondayHit && r.mondayHit.length ? ' (시작일 월요일 제외)' : ''));
+    lines.push('기간: ' + period + (r.periodDays ? ' (양끝 포함 ' + r.periodDays + '일)' : '') + ' / 활동 가능 평일 ' + r.baseDays + '일' + (r.manualOn ? ' (직접 입력)' : '') + (r.mondayHit && r.mondayHit.length ? ' (교육 참여일 월요일 제외)' : ''));
     lines.push('활동 기록: 지연 시작 ' + hStr(r.lateH) + '시간 / 조기 종료 ' + hStr(r.earlyH) + '시간 / 미활동 ' + r.absent + '일');
     lines.push('인정 활동일수: ' + r.recognized + '일 × ' + won(DAILY_RATE) + ' = ' + won(r.basePay));
     if (r.lateDeduct) lines.push('지연·조기 종료 차감: ' + hStr(r.totalHours) + '시간 × ' + won(HOUR_RATE) + ' = −' + won(r.lateDeduct));
@@ -1080,7 +1103,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       var pm = (m === 0) ? 11 : m - 1;
       monthStart = new Date(py, pm, 1);
       endDate = new Date(py, pm, 20);
-      late = 2; early = 1; absent = 1;
+      late = 2; early = 1; absent = 0;
     } else {
       monthStart = new Date(y, m, 1);
       endDate = new Date(y, m, now.getDate());
@@ -1097,6 +1120,22 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     $('iCnt264').value = 0;
     $('iCnt198').value = 0;
     $('iEtc').value = '0';
+  }
+
+  /* 기간(교육 참여일~활동 종료일)이 바뀌면, 사용자가 직접 넣지 않은 미활동 일수를 0일로 맞춘다 */
+  function periodKey(){
+    return ($('sStart').value || '') + '|' + ($('sEnd').value || '');
+  }
+  function syncAbsentToPeriod(){
+    var key = periodKey();
+    if (lastPeriodKey === null){ lastPeriodKey = key; return; }
+    if (key === lastPeriodKey) return;
+    lastPeriodKey = key;
+    if (absentManual) return;
+    if (clampInt($('sAbsent').value, 0, 31) !== 0){
+      $('sAbsent').value = 0;
+      toast('기간이 바뀌어 미활동 일수를 0일로 맞췄습니다.');
+    }
   }
 
   function syncMonthStart(){
@@ -1117,6 +1156,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
 
   /* ---------- 이벤트 ---------- */
   function refresh(){
+    syncAbsentToPeriod();
     calcSalary();
     calcPenalty();
     try { localStorage.setItem('visionHRCalc.last', JSON.stringify({
@@ -1127,7 +1167,8 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
       iCnt264: $('iCnt264').value, iCnt198: $('iCnt198').value, iEtc: $('iEtc').value,
       pName: $('pName').value, payType: payType, pProduct: $('pProduct').value,
       pIncentive: $('pIncentive').value, pKeep: $('pKeep').value, pBack: $('pBack').value,
-      incentiveState: incentiveState, ratioSel: ratioSel, lastEdited: lastEdited, tab: activeTab
+      incentiveState: incentiveState, ratioSel: ratioSel, lastEdited: lastEdited, tab: activeTab,
+      absentManual: absentManual
     })); } catch(e){}
   }
 
@@ -1146,6 +1187,7 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
     if (s.sLate !== undefined) $('sLate').value = hStr(clampHours(s.sLate));
     if (s.sEarly !== undefined) $('sEarly').value = hStr(clampHours(s.sEarly));
     if (s.sAbsent !== undefined) $('sAbsent').value = s.sAbsent;
+    absentManual = !!s.absentManual;
     if (s.iCnt264 !== undefined) $('iCnt264').value = s.iCnt264;
     if (s.iCnt198 !== undefined) $('iCnt198').value = s.iCnt198;
     if (s.iEtc !== undefined) $('iEtc').value = s.iEtc;
@@ -1203,16 +1245,28 @@ footer{text-align:center;font-size:11.5px;color:#93a19b;padding:10px 0 0;line-he
           el.value = clampInt((parseInt(el.value,10) || 0) + delta, 0, 99);
         } else {
           el.value = clampInt((parseInt(el.value,10) || 0) + delta, 0, 31);
+          if (parts[0] === 'sAbsent') absentManual = true;  /* 직접 조절한 값은 기간 변경 뒤에도 유지 */
         }
         refresh();
       });
     });
 
-    ['sName','sStart','sEnd','sLate','sEarly','sAbsent','sManual','sHoliday','sMonday','sManualOn',
+    ['sName','sLate','sEarly','sAbsent','sManual','sHoliday','sMonday','sManualOn',
      'iCnt264','iCnt198','iEtc',
      'pName','pProduct','pIncentive','pKeep','pBack'].forEach(function(id){
       $(id).addEventListener('input', refresh);
       $(id).addEventListener('change', refresh);
+    });
+
+    /* 기간을 바꾸면 미활동 일수(손대지 않은 값)를 0일로 맞춘다 */
+    ['sStart','sEnd'].forEach(function(id){
+      $(id).addEventListener('input', refresh);
+      $(id).addEventListener('change', function(){ syncAbsentToPeriod(); refresh(); });
+    });
+
+    /* 미활동 일수를 직접 건드리면 그 값은 기간이 바뀌어도 유지한다 */
+    ['input','change'].forEach(function(t){
+      $('sAbsent').addEventListener(t, function(){ absentManual = true; });
     });
 
     $('sMonth').addEventListener('change', function(){ syncMonthStart(); refresh(); });

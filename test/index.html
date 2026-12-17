@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인사 계산기 자체 점검</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f4f6f5;color:#16211d;margin:0;padding:20px 16px 60px;font-size:14px;line-height:1.5}
+  h1{font-size:17px;margin:0 0 4px}
+  p.sub{margin:0 0 16px;color:#6c7b74;font-size:12.5px}
+  .sum{font-size:15px;font-weight:800;padding:10px 12px;border-radius:10px;margin-bottom:14px}
+  .sum.ok{background:#e6f4ec;color:#0f6b42}
+  .sum.ng{background:#fdecea;color:#a5281b}
+  ol{margin:0;padding:0;list-style:none}
+  li.case{background:#fff;border:1px solid #e3e8e5;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  li.case > b{display:block;font-size:13px;margin-bottom:6px}
+  li.case.fail{border-color:#f0b3aa}
+  .row{font-size:12.5px;margin:2px 0;display:flex;gap:6px}
+  .row .m{font-weight:700;flex:none;width:16px}
+  .row.ok .m{color:#0f6b42}
+  .row.ng .m{color:#c0392b}
+  .row .a{color:#6c7b74}
+  iframe{width:100%;height:420px;border:1px solid #dfe5e2;border-radius:12px;background:#fff;margin-top:14px}
+</style>
+</head>
+<body>
+<h1>인사 계산기 자체 점검</h1>
+<p class="sub">index.html 계산 스크립트를 실제 브라우저에서 직접 실행해 기간 일수·라벨을 검증합니다.</p>
+<div class="sum" id="sum">점검 중…</div>
+<ol id="out"></ol>
+<iframe id="app" src="../index.html"></iframe>
+<script>
+(function(){
+  'use strict';
+  var passes = 0, fails = 0, out = document.getElementById('out');
+
+  function addCase(title){
+    var li = document.createElement('li');
+    li.className = 'case';
+    var b = document.createElement('b');
+    b.textContent = title;
+    li.appendChild(b);
+    out.appendChild(li);
+    return li;
+  }
+  function addRow(li, ok, label, detail){
+    var row = document.createElement('div');
+    row.className = 'row ' + (ok ? 'ok' : 'ng');
+    var m = document.createElement('span');
+    m.className = 'm';
+    m.textContent = ok ? '✓' : '✗';
+    var t = document.createElement('span');
+    t.textContent = label + (detail ? ' — ' + detail : '');
+    row.appendChild(m); row.appendChild(t);
+    li.appendChild(row);
+    if (ok) passes++; else fails++;
+  }
+  function eq(li, label, actual, expected){
+    addRow(li, String(actual) === String(expected), label, String(actual) === String(expected) ? String(actual) : '실제 ' + JSON.stringify(actual) + ' / 기대 ' + JSON.stringify(expected));
+  }
+  function has(li, label, haystack, needle){
+    addRow(li, String(haystack).indexOf(needle) !== -1, label, String(haystack).indexOf(needle) !== -1 ? '' : JSON.stringify(haystack));
+  }
+
+  function run(){
+    var win, doc;
+    try {
+      win = document.getElementById('app').contentWindow;
+      doc = win.document;
+    } catch(e){
+      document.getElementById('sum').className = 'sum ng';
+      document.getElementById('sum').textContent = '앱 화면을 읽지 못했습니다: ' + e.message;
+      return;
+    }
+    var $ = function(id){ return doc.getElementById(id); };
+    function txt(id){ var e = $(id); return e ? (e.textContent || '').trim() : '(없음)'; }
+
+    function setPeriod(start, end){
+      var s = $('sStart'), e = $('sEnd');
+      s.value = start;
+      s.dispatchEvent(new win.Event('change', {bubbles: true}));
+      e.value = end;
+      e.dispatchEvent(new win.Event('change', {bubbles: true}));
+    }
+    function reset(){
+      $('sAbsent').value = '0';
+      $('sLate').value = '0';
+      $('sEarly').value = '0';
+      $('sHoliday').checked = true;
+      $('sMonday').checked = true;
+      $('sManualOn').checked = false;
+      $('iCnt264').value = '0';
+      $('iCnt198').value = '0';
+      $('iEtc').value = '0';
+      $('sAbsent').dispatchEvent(new win.Event('change', {bubbles: true}));
+    }
+
+    /* 1. 라벨 */
+    var c1 = addCase('1. 라벨: 활동 시작일 → 교육 참여일 (첫 교육 참여)');
+    var startLabel = '';
+    var labels = doc.querySelectorAll('label');
+    for (var i = 0; i < labels.length; i++){
+      if (labels[i].getAttribute('for') === 'sStart') startLabel = labels[i].textContent.trim();
+    }
+    eq(c1, '교육 참여일 라벨', startLabel, '교육 참여일 (첫 교육 참여)');
+    var bodyText = doc.body.textContent || '';
+    eq(c1, '"활동 시작일" 표기 수', (bodyText.match(/활동 시작일/g) || []).length, 0);
+
+    /* 2. 화~금 */
+    var c2 = addCase('2. 화요일~금요일 = 4일 (2026-12-15 ~ 2026-12-18)');
+    reset(); setPeriod('2026-12-15', '2026-12-18');
+    eq(c2, '선택 기간 일수', txt('rPeriod'), '4일 (양끝 포함)');
+    eq(c2, '기간 내 활동 가능 평일', txt('rWeekdays'), '4일');
+    eq(c2, '인정 활동일수', txt('rDays'), '4일');
+    eq(c2, '기본활동비 일할', txt('rBase'), '140,508원');
+    has(c2, '기간 힌트', txt('periodHint'), '기간 4일');
+    has(c2, '기간 힌트 요일', txt('periodHint'), '화·수·목·금');
+    has(c2, '계산식', txt('sFormula'), '기간 4일');
+
+    /* 3. 같은 날 */
+    var c3 = addCase('3. 같은 날 = 1일 (2026-12-17 ~ 2026-12-17)');
+    reset(); setPeriod('2026-12-17', '2026-12-17');
+    eq(c3, '선택 기간 일수', txt('rPeriod'), '1일 (양끝 포함)');
+    eq(c3, '기간 내 활동 가능 평일', txt('rWeekdays'), '1일');
+    eq(c3, '인정 활동일수', txt('rDays'), '1일');
+
+    /* 4. 월요일 */
+    var c4 = addCase('4. 교육 참여일이 월요일 (2026-12-14)');
+    reset(); setPeriod('2026-12-14', '2026-12-14');
+    eq(c4, '선택 기간 일수', txt('rPeriod'), '1일 (양끝 포함)');
+    eq(c4, '월요일 제외 켜짐', txt('rWeekdays'), '0일 (월요일 1일 제외)');
+    $('sMonday').checked = false;
+    $('sMonday').dispatchEvent(new win.Event('change', {bubbles: true}));
+    eq(c4, '월요일 제외 끔 — 평일', txt('rWeekdays'), '1일');
+    eq(c4, '월요일 제외 끔 — 인정', txt('rDays'), '1일');
+
+    /* 5. 월말~월초 */
+    var c5 = addCase('5. 월말~월초 (2026-11-30 ~ 2026-12-02, 월~수)');
+    reset();
+    $('sMonday').checked = false;                 /* 월요일 제외 규칙 빼고 기간 일수만 본다 */
+    $('sMonday').dispatchEvent(new win.Event('change', {bubbles: true}));
+    setPeriod('2026-11-30', '2026-12-02');
+    eq(c5, '선택 기간 일수', txt('rPeriod'), '3일 (양끝 포함)');
+    eq(c5, '기간 내 활동 가능 평일', txt('rWeekdays'), '3일');
+    eq(c5, '인정 활동일수', txt('rDays'), '3일');
+
+    /* 6. 공휴일 */
+    var c6 = addCase('6. 성탄절 포함 화~금 (2026-12-22 ~ 2026-12-25)');
+    reset(); setPeriod('2026-12-22', '2026-12-25');
+    eq(c6, '선택 기간 일수', txt('rPeriod'), '4일 (양끝 포함)');
+    has(c6, '공휴일 제외 후 평일', txt('rWeekdays'), '3일');
+    eq(c6, '인정 활동일수', txt('rDays'), '3일');
+    has(c6, '기간 힌트에 공휴일', txt('periodHint'), '성탄절');
+
+    /* 7. 미활동 직접 입력 */
+    var c7 = addCase('7. 미활동 1일 직접 입력 시 기간 일수는 그대로 4일');
+    reset(); setPeriod('2026-12-15', '2026-12-18');
+    $('sAbsent').value = '1';
+    $('sAbsent').dispatchEvent(new win.Event('input', {bubbles: true}));
+    $('sAbsent').dispatchEvent(new win.Event('change', {bubbles: true}));
+    eq(c7, '선택 기간 일수', txt('rPeriod'), '4일 (양끝 포함)');
+    eq(c7, '기간 내 활동 가능 평일', txt('rWeekdays'), '4일');
+    eq(c7, '미활동 차감', txt('rAbsent'), '1일 · −35,127원');
+    eq(c7, '인정 활동일수', txt('rDays'), '3일');
+
+    /* 8. 미활동 잔존값 자동 초기화 / 직접 입력값 유지 */
+    var c8 = addCase('8. 손대지 않은 미활동 1일은 기간이 바뀌면 0일로, 직접 넣은 값은 유지');
+    reset();
+    $('sAbsent').value = '1';                       /* 예전 기본값이 남은 상황 (사용자 입력 아님) */
+    setPeriod('2026-12-01', '2026-12-04');
+    eq(c8, '기간 변경 후 미활동', $('sAbsent').value, '0');
+    eq(c8, '화~금 인정 활동일수', txt('rDays'), '4일');
+    $('sAbsent').value = '2';
+    $('sAbsent').dispatchEvent(new win.Event('input', {bubbles: true}));
+    $('sAbsent').dispatchEvent(new win.Event('change', {bubbles: true}));
+    setPeriod('2026-12-08', '2026-12-11');
+    eq(c8, '직접 입력한 미활동 유지', $('sAbsent').value, '2');
+    eq(c8, '직접 입력 시 인정 활동일수', txt('rDays'), '2일');
+
+    /* 9. 잘못된 기간 */
+    var c9 = addCase('9. 종료일이 교육 참여일보다 빠른 경우');
+    reset(); setPeriod('2026-12-18', '2026-12-15');
+    has(c9, '안내 문구', txt('periodHint'), '교육 참여일보다 빠릅니다');
+    eq(c9, '기간 내 활동 가능 평일', txt('rWeekdays'), '0일');
+
+    var sum = document.getElementById('sum');
+    sum.className = 'sum ' + (fails ? 'ng' : 'ok');
+    sum.textContent = fails ? ('실패 ' + fails + '건 · 통과 ' + passes + '건') : ('전체 통과 ' + passes + '건');
+    document.title = (fails ? 'FAIL ' : 'PASS ') + passes + '/' + (passes + fails);
+  }
+
+  var frame = document.getElementById('app');
+  frame.addEventListener('load', function(){ setTimeout(run, 300); });
+})();
+</script>
+</body>
+</html>
